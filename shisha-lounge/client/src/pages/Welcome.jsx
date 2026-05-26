@@ -3,7 +3,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import SmokeParticles from '../components/SmokeParticles.jsx';
+import LanguageSwitcher from '../components/LanguageSwitcher.jsx';
 
 const DEFAULT_INFO = {
   lounge_name: 'Cloud 9 Hookah Lounge',
@@ -124,23 +126,7 @@ const LEAGUES = [
   { flag: '🏆',   name: 'World Cup',          color: '#1a6b2e' },
 ];
 
-const AMENITIES = [
-  { icon: '🅿️', title: 'Free Parking',         desc: 'Spacious lot right behind the lounge, no fees ever.' },
-  { icon: '📶', title: 'Free High-Speed WiFi', desc: 'No time limits, no throttling. Just connect and go.' },
-  { icon: '🚫', title: 'Alcohol-Free',         desc: 'Family-friendly environment — everyone is welcome.' },
-  { icon: '🎧', title: 'DJ & Live Music',      desc: 'Resident DJ spins Friday & Saturday evenings.' },
-  { icon: '📚', title: 'Quiet Study Zone',     desc: 'Peaceful daytime atmosphere — bring your laptop.' },
-  { icon: '🔥', title: 'Outdoor Fire Pits',    desc: 'Gather around the fire under the stars all summer.' },
-  { icon: '📍', title: 'Prime Location',       desc: 'Right on Bank Street — steps from downtown Ottawa.' },
-  { icon: '🎲', title: 'Board Games Library',  desc: 'Chess, Ludo, cards, dice & more — free to play.' },
-];
-
-const GAMES = [
-  { img: IMG.chess, emoji: '♟️', name: 'Chess',         desc: 'Tournament boards available every night.' },
-  { img: IMG.cards, emoji: '🃏', name: 'Playing Cards', desc: 'Tarneeb, Poker, Hearts, Spades & more.' },
-  { img: IMG.ludo,  emoji: '🎯', name: 'Ludo',          desc: 'Classic board fun for groups of any size.' },
-  { img: IMG.dice,  emoji: '🎲', name: 'Dice Games',    desc: 'Backgammon, Yahtzee, Farkle — you name it.' },
-];
+// AMENITIES and GAMES are now driven by translations — see t('welcome.amenities') / t('welcome.games', { returnObjects: true })
 
 // ── Lazy-loading image wrapper ────────────────────────────────────────────────
 function LazyImg({ src, alt, className, style }) {
@@ -163,6 +149,7 @@ function LazyImg({ src, alt, className, style }) {
 
 // ── WiFi modal ────────────────────────────────────────────────────────────────
 function WifiModal({ onClose }) {
+  const { t } = useTranslation();
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
@@ -179,19 +166,16 @@ function WifiModal({ onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-5xl mb-4">📶</div>
-        <h3 className="text-xl font-bold text-amber-400 mb-1">Free WiFi</h3>
-        <p className="text-stone-400 text-sm mb-5">Connect to our network and ask staff for the password.</p>
+        <h3 className="text-xl font-bold text-amber-400 mb-1">{t('welcome.wifi_title')}</h3>
+        <p className="text-stone-400 text-sm mb-5">{t('welcome.wifi_desc')}</p>
         <div className="bg-stone-900 rounded-xl px-5 py-3 mb-2">
-          <div className="text-xs text-stone-500 uppercase tracking-widest mb-1">Network</div>
+          <div className="text-xs text-stone-500 uppercase tracking-widest mb-1">{t('welcome.wifi_network')}</div>
           <div className="text-amber-400 font-bold text-lg">Lounge-Guest</div>
         </div>
-        <p className="text-stone-600 text-xs mb-5">Password available at the counter — just ask!</p>
-        <button
-          onClick={onClose}
-          className="w-full py-3 rounded-xl font-bold text-stone-900"
-          style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)' }}
-        >
-          Got it
+        <p className="text-stone-600 text-xs mb-5">{t('welcome.wifi_password_note')}</p>
+        <button onClick={onClose} className="w-full py-3 rounded-xl font-bold text-stone-900"
+          style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)' }}>
+          {t('welcome.got_it')}
         </button>
       </div>
     </div>
@@ -200,10 +184,18 @@ function WifiModal({ onClose }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function Welcome() {
+  const { t, i18n } = useTranslation();
   const [info,       setInfo]       = useState(DEFAULT_INFO);
   const [wifiOpen,   setWifiOpen]   = useState(false);
   const [videoError, setVideoError] = useState(false);
   const videoRef = useRef(null);
+
+  const amenities = t('welcome.amenities', { returnObjects: true }) || [];
+  const games     = t('welcome.games',     { returnObjects: true }) || [];
+  const gameImgs  = [IMG.chess, IMG.cards, IMG.ludo, IMG.dice];
+  const dayItems  = t('welcome.day_items',   { returnObjects: true }) || [];
+  const nightItems= t('welcome.night_items', { returnObjects: true }) || [];
+  const reviews   = t('welcome.reviews',     { returnObjects: true }) || [];
 
   useEffect(() => {
     fetch('/api/public/lounge-info')
@@ -345,11 +337,12 @@ export default function Welcome() {
 
         {/* Top nav (z-index 10) */}
         <nav className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-5 z-10">
-          <div className="text-amber-400 font-bold tracking-widest text-sm uppercase">Cloud 9</div>
-          <div className="flex gap-5 text-sm text-stone-300">
+          <div className="text-amber-400 font-bold tracking-widest text-sm uppercase">Bab el Hara</div>
+          <div className="flex gap-5 text-sm text-stone-300 items-center">
+            <LanguageSwitcher />
             <button onClick={() => setWifiOpen(true)} className="hover:text-amber-400 transition-colors">📶 WiFi</button>
             <a href={`tel:${info.phone}`} className="hover:text-amber-400 transition-colors hide-mobile">{info.phone}</a>
-            <Link to="/loyalty" className="hover:text-amber-400 transition-colors">My Points</Link>
+            <Link to="/loyalty" className="hover:text-amber-400 transition-colors">{t('nav.loyalty')}</Link>
           </div>
         </nav>
 
@@ -385,8 +378,8 @@ export default function Welcome() {
             <span className="gold-text">{info.lounge_name}</span>
           </h1>
           <p className="fade-up-2 text-stone-300 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto mb-10">
-            Ottawa's only alcohol-free shisha lounge.<br className="hidden sm:block" />
-            <span className="text-stone-400">Quiet study by day &nbsp;·&nbsp; Vibrant lounge by night.</span>
+            {t('welcome.hero_sub')}<br className="hidden sm:block" />
+            <span className="text-stone-400">{t('welcome.hero_sub2')}</span>
           </p>
           <div className="fade-up-3 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
@@ -394,16 +387,16 @@ export default function Welcome() {
               className="px-9 py-4 rounded-full font-bold text-stone-900 text-base transition-all hover:scale-105"
               style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)', boxShadow: '0 8px 32px rgba(201,162,39,0.3)' }}
             >
-              <span className="inline-flex items-center gap-2"><HookahIcon size={22} />I'm at the Lounge</span>
+              <span className="inline-flex items-center gap-2"><HookahIcon size={22} />{t('welcome.at_lounge')}</span>
             </Link>
             <Link
               to="/menu"
               className="glass-btn px-9 py-4 rounded-full font-semibold text-stone-100 text-base transition-all hover:scale-105"
             >
-              📱 I'm On My Way
+              📱 {t('welcome.on_way')}
             </Link>
           </div>
-          <p className="mt-7 text-stone-600 text-sm">{info.hours} &nbsp;·&nbsp; Walk-ins welcome</p>
+          <p className="mt-7 text-stone-600 text-sm">{info.hours} &nbsp;·&nbsp; {t('welcome.walk_ins')}</p>
         </div>
 
         {/* Scroll hint */}
@@ -416,8 +409,8 @@ export default function Welcome() {
       {/* ── DAY vs NIGHT ─────────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 py-24">
         <div className="text-center mb-14">
-          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">The Cloud 9 Experience</div>
-          <h2 className="font-playfair text-4xl sm:text-5xl font-black text-stone-100">Two Experiences, One Space</h2>
+          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">{t('welcome.experience_label')}</div>
+          <h2 className="font-playfair text-4xl sm:text-5xl font-black text-stone-100">{t('welcome.two_exp')}</h2>
         </div>
         <div className="grid md:grid-cols-2 gap-6">
           {/* ☀️ Day */}
@@ -429,18 +422,12 @@ export default function Welcome() {
               11 AM – 6 PM
             </div>
             <div className="bg-gradient-to-br from-[#141208] to-[#0d0d0d] p-7 border-t border-stone-800/60">
-              <h3 className="font-playfair text-2xl font-bold text-stone-100 mb-4">Your Quiet Escape</h3>
+              <h3 className="font-playfair text-2xl font-bold text-stone-100 mb-4">{t('welcome.day_title')}</h3>
               <ul className="space-y-2.5 text-stone-300 text-sm">
-                {[
-                  ['📖', 'Library-quiet atmosphere — zero distractions'],
-                  ['📶', 'Free high-speed WiFi, no time limit'],
-                  ['🔇', 'No loud music, no sports noise before 6 PM'],
-                  ['☕', 'Turkish coffee, fresh mint tea, light snacks'],
-                  ['💨', 'Premium shisha lit on order, every time'],
-                ].map(([e, t]) => (
-                  <li key={t} className="flex items-start gap-3">
+                {['📖','📶','🔇','☕','💨'].map((e, i) => (
+                  <li key={i} className="flex items-start gap-3">
                     <span className="shrink-0">{e}</span>
-                    <span className="text-stone-400">{t}</span>
+                    <span className="text-stone-400">{dayItems[i] || ''}</span>
                   </li>
                 ))}
               </ul>
@@ -456,18 +443,12 @@ export default function Welcome() {
               6 PM – 2 AM
             </div>
             <div className="bg-gradient-to-br from-[#0a0a14] to-[#0d0d0d] p-7 border-t border-stone-800/60">
-              <h3 className="font-playfair text-2xl font-bold text-stone-100 mb-4">The Energy Rises</h3>
+              <h3 className="font-playfair text-2xl font-bold text-stone-100 mb-4">{t('welcome.night_title')}</h3>
               <ul className="space-y-2.5 text-stone-300 text-sm">
-                {[
-                  ['📺', 'Live sports on multiple HD screens'],
-                  ['🎵', 'DJ sets on weekends — Arabic, house & more'],
-                  ['🎲', 'Board games at every table — bring your friends'],
-                  ['🌟', 'Best shisha in Ottawa, full drinks menu till close'],
-                  ['🍹', 'Premium mocktails crafted by our bar team'],
-                ].map(([e, t]) => (
-                  <li key={t} className="flex items-start gap-3">
+                {['📺','🎵','🎲','🌟','🍹'].map((e, i) => (
+                  <li key={i} className="flex items-start gap-3">
                     <span className="shrink-0">{e}</span>
-                    <span className="text-stone-400">{t}</span>
+                    <span className="text-stone-400">{nightItems[i] || ''}</span>
                   </li>
                 ))}
               </ul>
@@ -479,12 +460,9 @@ export default function Welcome() {
       {/* ── SPORTS & ENTERTAINMENT ───────────────────────────────────────────── */}
       <section className="overflow-hidden py-20" style={{ background: '#080808', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a' }}>
         <div className="max-w-4xl mx-auto px-4 text-center mb-12">
-          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">Live on our big screens</div>
-          <h2 className="font-playfair text-4xl sm:text-5xl font-black mb-4">📺 Never Miss a Moment</h2>
-          <p className="text-stone-400 max-w-xl mx-auto leading-relaxed">
-            We screen every major football league, cycling race, and tournament live —
-            on multiple HD screens. The right crowd, the right atmosphere.
-          </p>
+          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">{t('welcome.sports_label')}</div>
+          <h2 className="font-playfair text-4xl sm:text-5xl font-black mb-4">📺 {t('welcome.sports_title')}</h2>
+          <p className="text-stone-400 max-w-xl mx-auto leading-relaxed">{t('welcome.sports_desc')}</p>
         </div>
 
         {/* Scrolling league badges */}
@@ -508,8 +486,8 @@ export default function Welcome() {
             className="rounded-2xl px-6 py-5"
             style={{ background: 'rgba(201,162,39,0.06)', border: '1px solid rgba(201,162,39,0.2)' }}
           >
-            <div className="text-sm text-stone-400 mb-2">📅 Today's Match Schedule</div>
-            <p className="text-stone-500 text-sm mb-3">Call us or check our socials for today's lineup.</p>
+            <div className="text-sm text-stone-400 mb-2">📅 {t('welcome.todays_schedule')}</div>
+            <p className="text-stone-500 text-sm mb-3">{t('welcome.check_socials')}</p>
             <a href={`tel:${info.phone}`} className="text-amber-400 font-bold hover:underline text-sm">
               {info.phone}
             </a>
@@ -520,20 +498,14 @@ export default function Welcome() {
       {/* ── GAMES MOSAIC ─────────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 py-24">
         <div className="text-center mb-14">
-          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">Free to play, every night</div>
-          <h2 className="font-playfair text-4xl sm:text-5xl font-black">🎲 Game Night, Every Night</h2>
-          <p className="text-stone-400 mt-4 max-w-xl mx-auto">
-            Whether you came alone or with a crew — we have a game for every vibe.
-            All free to play, just ask your waiter.
-          </p>
+          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">{t('welcome.games_label')}</div>
+          <h2 className="font-playfair text-4xl sm:text-5xl font-black">🎲 {t('welcome.games_title')}</h2>
+          <p className="text-stone-400 mt-4 max-w-xl mx-auto">{t('welcome.games_desc')}</p>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {GAMES.map((g) => (
-            <div
-              key={g.name}
-              className="relative rounded-2xl overflow-hidden border border-stone-800 group hover:border-amber-500/40 transition-colors cursor-default"
-            >
-              <LazyImg src={g.img} alt={g.name} className="h-40 group-hover:scale-105 transition-transform duration-700" />
+          {games.map((g, i) => (
+            <div key={i} className="relative rounded-2xl overflow-hidden border border-stone-800 group hover:border-amber-500/40 transition-colors cursor-default">
+              <LazyImg src={gameImgs[i]} alt={g.name} className="h-40 group-hover:scale-105 transition-transform duration-700" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-stone-950/95 via-stone-950/50 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-4">
                 <div className="text-2xl mb-0.5">{g.emoji}</div>
@@ -543,9 +515,7 @@ export default function Welcome() {
             </div>
           ))}
         </div>
-        <p className="text-center text-stone-600 text-sm mt-8">
-          + Backgammon, Dominoes, Jenga, UNO and more in our library. Just ask!
-        </p>
+        <p className="text-center text-stone-600 text-sm mt-8">{t('welcome.games_more')}</p>
       </section>
 
       {/* ── OUTDOOR PATIO ────────────────────────────────────────────────────── */}
@@ -560,22 +530,18 @@ export default function Welcome() {
           <div className="max-w-2xl">
             <div className="text-5xl mb-4">🔥</div>
             <h2 className="font-playfair text-3xl sm:text-5xl font-black text-stone-100 mb-4 leading-tight">
-              The Patio — Fire, Fresh Air & Shisha
+              {t('welcome.patio_title')}
             </h2>
             <p className="text-stone-300 text-lg leading-relaxed max-w-xl mx-auto mb-7">
-              Open all summer. Gather around the fire pits, enjoy your hookah under
-              the stars. Ottawa's best patio on Bank Street.
+              {t('welcome.patio_desc')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a
-                href={`tel:${info.phone}`}
-                className="px-7 py-3.5 rounded-full font-bold text-stone-900 text-sm"
-                style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)' }}
-              >
-                📞 Reserve a Patio Seat
+              <a href={`tel:${info.phone}`} className="px-7 py-3.5 rounded-full font-bold text-stone-900 text-sm"
+                style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)' }}>
+                📞 {t('welcome.patio_reserve')}
               </a>
               <div className="glass-btn px-7 py-3.5 rounded-full text-stone-300 text-sm font-semibold">
-                🌿 Open Seasonally · First Come, First Served
+                🌿 {t('welcome.patio_seasonal')}
               </div>
             </div>
           </div>
@@ -585,16 +551,13 @@ export default function Welcome() {
       {/* ── AMENITIES GRID ───────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 py-24">
         <div className="text-center mb-14">
-          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">Everything you need</div>
-          <h2 className="font-playfair text-4xl sm:text-5xl font-black">Why Cloud 9?</h2>
+          <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">{t('welcome.amenities_label')}</div>
+          <h2 className="font-playfair text-4xl sm:text-5xl font-black">{t('welcome.amenities_title')}</h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {AMENITIES.map((a) => (
-            <div
-              key={a.title}
-              className="rounded-2xl p-5 border border-stone-800 hover:border-amber-500/40 transition-all group cursor-default"
-              style={{ background: 'rgba(255,255,255,0.02)' }}
-            >
+          {amenities.map((a, i) => (
+            <div key={i} className="rounded-2xl p-5 border border-stone-800 hover:border-amber-500/40 transition-all group cursor-default"
+              style={{ background: 'rgba(255,255,255,0.02)' }}>
               <div className="text-3xl mb-3 group-hover:scale-110 transition-transform inline-block">{a.icon}</div>
               <h3 className="font-semibold text-stone-100 mb-1.5 text-sm">{a.title}</h3>
               <p className="text-stone-500 text-xs leading-relaxed">{a.desc}</p>
@@ -607,18 +570,14 @@ export default function Welcome() {
       <section style={{ background: '#080808', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a' }} className="py-16">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-10">
-            <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">From our guests</div>
+            <div className="text-amber-400/60 text-xs uppercase tracking-[0.35em] mb-3">{t('welcome.reviews_label')}</div>
             <div className="font-playfair text-3xl text-stone-100">
-              4.1 ★ &nbsp;<span className="text-stone-500 text-base font-sans">on Google · 600+ reviews</span>
+              4.1 ★ &nbsp;<span className="text-stone-500 text-base font-sans">{t('welcome.reviews_rating')}</span>
             </div>
           </div>
           <div className="grid md:grid-cols-3 gap-4">
-            {[
-              { text: 'Extremely friendly staff and great vibes. They showed us how to use the hookahs and were very attentive. Best hookah lounge in the Ottawa region by far.', author: 'Hans G.' },
-              { text: 'Great ambiance and very well maintained by the manager and staff. Quiet enough to get work done during the day, lively at night.', author: 'Local Guide' },
-              { text: 'Still maintaining the old vibes which is good. The mint tea is phenomenal and the shisha quality is consistently excellent.', author: 'Fawaaz A.' },
-            ].map((r) => (
-              <figure key={r.author} className="rounded-2xl p-5 border border-stone-800 bg-stone-900/30">
+            {reviews.map((r, i) => (
+              <figure key={i} className="rounded-2xl p-5 border border-stone-800 bg-stone-900/30">
                 <div className="text-amber-400 text-sm mb-2">★★★★★</div>
                 <blockquote className="text-stone-300 text-sm leading-relaxed">"{r.text}"</blockquote>
                 <figcaption className="text-xs text-stone-600 mt-3">— {r.author}</figcaption>
@@ -641,7 +600,7 @@ export default function Welcome() {
             />
           </div>
           <h2 className="font-playfair text-4xl sm:text-5xl font-black mb-4">
-            Ready to Experience Cloud 9?
+            {t('welcome.cta_title')}
           </h2>
           <p className="text-stone-400 mb-2">{info.address}</p>
           <p className="text-stone-500 text-sm mb-10">{info.hours} &nbsp;·&nbsp; Walk-ins welcome</p>
@@ -651,13 +610,10 @@ export default function Welcome() {
               className="px-9 py-4 rounded-full font-bold text-stone-900 text-base transition-all hover:scale-105"
               style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)', boxShadow: '0 8px 32px rgba(201,162,39,0.25)' }}
             >
-              <span className="inline-flex items-center gap-2"><HookahIcon size={22} />I'm at the Lounge</span>
+              <span className="inline-flex items-center gap-2"><HookahIcon size={22} />{t('welcome.at_lounge')}</span>
             </Link>
-            <Link
-              to="/menu"
-              className="glass-btn px-9 py-4 rounded-full font-semibold text-stone-100 text-base transition-all hover:scale-105"
-            >
-              📋 Pre-Order Now
+            <Link to="/menu" className="glass-btn px-9 py-4 rounded-full font-semibold text-stone-100 text-base transition-all hover:scale-105">
+              📋 {t('welcome.preorder')}
             </Link>
           </div>
         </div>
@@ -673,7 +629,7 @@ export default function Welcome() {
             <div className="mt-1 text-stone-600">{info.hours}</div>
           </div>
           <div className="text-center">
-            <div className="text-stone-400 font-semibold mb-3">Follow Us</div>
+            <div className="text-stone-400 font-semibold mb-3">{t('welcome.follow_us')}</div>
             <div className="flex justify-center gap-5">
               <a href="#" className="hover:text-amber-400 transition-colors text-2xl" aria-label="Instagram">📸</a>
               <a href="#" className="hover:text-amber-400 transition-colors text-2xl" aria-label="Facebook">👍</a>
@@ -681,18 +637,18 @@ export default function Welcome() {
             </div>
           </div>
           <div className="md:text-right">
-            <div className="text-stone-400 font-semibold mb-2">Quick Links</div>
+            <div className="text-stone-400 font-semibold mb-2">{t('welcome.quick_links')}</div>
             <div className="space-y-1">
-              <Link to="/menu" className="block hover:text-amber-400 transition-colors">View Menu</Link>
-              <Link to="/order" className="block hover:text-amber-400 transition-colors">Order at Table</Link>
-              <Link to="/loyalty" className="block hover:text-amber-400 transition-colors">Loyalty Points</Link>
-              <Link to="/login" className="block hover:text-stone-400 transition-colors text-stone-700 text-xs mt-2">Staff Sign-In</Link>
+              <Link to="/menu"    className="block hover:text-amber-400 transition-colors">{t('welcome.view_menu')}</Link>
+              <Link to="/order"   className="block hover:text-amber-400 transition-colors">{t('welcome.order_at_table')}</Link>
+              <Link to="/loyalty" className="block hover:text-amber-400 transition-colors">{t('welcome.loyalty_points')}</Link>
+              <Link to="/login"   className="block hover:text-stone-400 transition-colors text-stone-700 text-xs mt-2">{t('welcome.staff_signin')}</Link>
             </div>
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-4 pt-8 mt-8 border-t border-stone-900 text-xs text-stone-700 flex flex-col sm:flex-row justify-between gap-2">
-          <span>© {new Date().getFullYear()} {info.lounge_name}. All rights reserved.</span>
-          <span>Cash &amp; card accepted · HST applied at checkout</span>
+          <span>© {new Date().getFullYear()} {info.lounge_name}. {t('welcome.rights')}</span>
+          <span>{t('welcome.tax_note')}</span>
         </div>
       </footer>
 
@@ -707,10 +663,10 @@ export default function Welcome() {
         }}
       >
         {[
-          { to: '/welcome', label: 'Home',       icon: '🏠', exact: true },
-          { to: '/menu',    label: 'Menu',       icon: '📋' },
-          { to: '/order',   label: 'Order',      icon: '💨' },
-          { to: '/call',    label: 'Call Waiter',icon: '🔔' },
+          { to: '/welcome', label: t('nav.home'),  icon: '🏠' },
+          { to: '/menu',    label: t('nav.menu'),  icon: '📋' },
+          { to: '/order',   label: t('nav.order'), icon: '💨' },
+          { to: '/call',    label: t('menu.call_waiter'), icon: '🔔' },
         ].map(({ to, label, icon }) => (
           <Link
             key={to}

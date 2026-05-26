@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import SmokeParticles from '../../components/SmokeParticles.jsx';
 
 // All photos are from Unsplash (free license). Swap them for real
@@ -90,6 +91,19 @@ function HookahSVG({ size = 90 }) {
 }
 
 export default function Landing() {
+  const { t } = useTranslation();
+
+  const AMENITIES = [
+    { icon: '🅿️', title: t('landing.am1_title'), desc: t('landing.am1_desc') },
+    { icon: '📶', title: t('landing.am2_title'), desc: t('landing.am2_desc') },
+    { icon: '🚫', title: t('landing.am3_title'), desc: t('landing.am3_desc') },
+    { icon: '🎧', title: t('landing.am4_title'), desc: t('landing.am4_desc') },
+    { icon: '📚', title: t('landing.am5_title'), desc: t('landing.am5_desc') },
+    { icon: '🔥', title: t('landing.am6_title'), desc: t('landing.am6_desc') },
+    { icon: '📍', title: t('landing.am7_title'), desc: t('landing.am7_desc') },
+    { icon: '🎲', title: t('landing.am8_title'), desc: t('landing.am8_desc') },
+  ];
+
   return (
     <div>
       {/* Smoke & ember particles — fixed, covers full page */}
@@ -117,32 +131,25 @@ export default function Landing() {
           <div className="flex justify-center mb-8">
             <HookahPhoto size={200} />
           </div>
-          <div className="text-amber-400 text-xs uppercase tracking-[0.4em] mb-3">Ottawa · Bank St</div>
+          <div className="text-amber-400 text-xs uppercase tracking-[0.4em] mb-3">{t('landing.hero_tagline')}</div>
           <h1 className="font-serif text-5xl sm:text-7xl tracking-wide text-amber-400 mb-4 drop-shadow">
             Bab el Hara
           </h1>
           <p className="text-stone-200 max-w-xl mx-auto text-lg leading-relaxed">
-            A quiet door into old-world hospitality. Pull up a chair, pick a flavor,
-            and let the evening take its time.
+            {t('landing.hero_desc')}
           </p>
           <div className="mt-10 flex flex-wrap gap-3 justify-center">
-            <Link
-              to="/menu"
-              className="px-6 py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors"
-            >
-              Browse the menu
+            <Link to="/menu" className="px-6 py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors">
+              {t('landing.browse_menu')}
             </Link>
-            <Link
-              to="/order"
-              className="px-6 py-3 rounded-full border border-stone-100/40 text-stone-100 hover:border-amber-500 hover:text-amber-400 transition-colors backdrop-blur"
-            >
-              Order at your table
+            <Link to="/order" className="px-6 py-3 rounded-full border border-stone-100/40 text-stone-100 hover:border-amber-500 hover:text-amber-400 transition-colors backdrop-blur">
+              {t('landing.order_table')}
             </Link>
           </div>
           <div className="mt-10 text-xs text-stone-400">
             123 Example St, Ottawa &nbsp;·&nbsp;
             <a href="tel:+16135550100" className="hover:text-amber-400">(613) 555-0100</a>
-            &nbsp;·&nbsp; Open daily 12 pm – 2 am
+            &nbsp;·&nbsp; {t('landing.hours_inline')}
           </div>
         </div>
       </section>
@@ -150,28 +157,12 @@ export default function Landing() {
       {/* ===================== Three pillars ===================== */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FeatureCard
-            image="/hookahsmoke.jpg"
-            emoji="💨"
-            title="Premium shisha"
-            tall
-            contain
-            body="Hand-picked flavors from the classics to seasonal specials. Coal lit on order, hose adjusted by people who actually care about the smoke."
-          />
-          <FeatureCard
-            image="/lounge worth lingering in.jpg"
-            emoji="🫖"
-            title="A lounge worth lingering in"
-            tall
-            body="Low light, deep seats, a patio when the weather plays nice. Bring a friend or come alone — both work."
-          />
-          <FeatureCard
-            image={IMAGES.coffee}
-            emoji="☕"
-            title="Tea, coffee & company"
-            tall
-            body="Turkish coffee done the right way, fresh mint tea, mocktails and small plates. We don't rush you out at closing time."
-          />
+          <FeatureCard image="/hookahsmoke.jpg" emoji="💨" tall contain
+            title={t('landing.feature1_title')} body={t('landing.feature1_body')} />
+          <FeatureCard image="/lounge worth lingering in.jpg" emoji="🫖" tall
+            title={t('landing.feature2_title')} body={t('landing.feature2_body')} />
+          <FeatureCard image={IMAGES.coffee} emoji="☕" tall
+            title={t('landing.feature3_title')} body={t('landing.feature3_body')} />
         </div>
       </section>
 
@@ -179,50 +170,17 @@ export default function Landing() {
       <section className="bg-stone-900 border-y border-stone-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
           <div className="text-center mb-10">
-            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">Make a night of it</div>
-            <h2 className="font-serif text-4xl text-stone-100">Things to do</h2>
-            <p className="text-stone-400 mt-3 max-w-2xl mx-auto">
-              We've got more than smoke. Whether you came to compete, to dance, or just to watch the game with friends — the table is yours.
-            </p>
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.things_label')}</div>
+            <h2 className="font-serif text-4xl text-stone-100">{t('landing.things_title')}</h2>
+            <p className="text-stone-400 mt-3 max-w-2xl mx-auto">{t('landing.things_desc')}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <ActivityCard
-              image={IMAGES.cards}
-              emoji="🃏"
-              title="15+ card games"
-              body="From Tarneeb and Hand to Concan, Hearts, Spades and Whist. Ask the staff to bring a deck — house deck on every table on request."
-            />
-            <ActivityCard
-              image={IMAGES.dice}
-              emoji="🎲"
-              title="Ludo & dice games"
-              body="A classic Ludo board, dice cup and dominoes always within reach. Perfect for a long, lazy game while the shisha works its magic."
-            />
-            <ActivityCard
-              image={IMAGES.chess}
-              emoji="♟️"
-              title="Chess"
-              body="Tournament-grade boards and pieces. Whether you're a beginner or you came to spar, you'll find a worthy opponent here most nights."
-            />
-            <ActivityCard
-              image={IMAGES.soccer}
-              emoji="⚽"
-              title="Live soccer screenings"
-              body="Big screens, the best fixtures, the right crowd. Premier League, Champions League, World Cup — if it's on, we're showing it."
-            />
-            <ActivityCard
-              image="/smokeDj.jpg"
-              emoji="🎧"
-              title="DJ nights"
-              body="A resident DJ spins on weekends — Arabic classics, modern house and everything in between. Late-night vibe without the dance-floor crush."
-            />
-            <ActivityCard
-              image="/patiohookah.jpg"
-              emoji="🌿"
-              title="Patio season"
-              body="When the weather plays nice, the patio is the best seat in Ottawa. First come, first served — or call ahead and we'll save one."
-              background="bg-gradient-to-br from-emerald-900/40 to-stone-900"
-            />
+            <ActivityCard image={IMAGES.cards} emoji="🃏" title={t('landing.act1_title')} body={t('landing.act1_body')} />
+            <ActivityCard image={IMAGES.dice}  emoji="🎲" title={t('landing.act2_title')} body={t('landing.act2_body')} />
+            <ActivityCard image={IMAGES.chess} emoji="♟️" title={t('landing.act3_title')} body={t('landing.act3_body')} />
+            <ActivityCard image={IMAGES.soccer} emoji="⚽" title={t('landing.act4_title')} body={t('landing.act4_body')} />
+            <ActivityCard image="/smokeDj.jpg" emoji="🎧" title={t('landing.act5_title')} body={t('landing.act5_body')} />
+            <ActivityCard image="/patiohookah.jpg" emoji="🌿" title={t('landing.act6_title')} body={t('landing.act6_body')} background="bg-gradient-to-br from-emerald-900/40 to-stone-900" />
           </div>
         </div>
       </section>
@@ -230,20 +188,11 @@ export default function Landing() {
       {/* ===================== Amenities ===================== */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
-          <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">Everything you need</div>
-          <h2 className="font-serif text-4xl text-stone-100">Why Bab el Hara?</h2>
+          <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.amenities_label')}</div>
+          <h2 className="font-serif text-4xl text-stone-100">{t('landing.amenities_title')}</h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { icon: '🅿️', title: 'Free Parking',      desc: 'Spacious lot right behind the lounge, no fees ever.' },
-            { icon: '📶', title: 'Free WiFi',          desc: 'High-speed, no time limits. Just connect and go.' },
-            { icon: '🚫', title: 'Alcohol-Free',       desc: 'Family-friendly environment — everyone is welcome.' },
-            { icon: '🎧', title: 'DJ & Live Music',    desc: 'Resident DJ spins Friday & Saturday evenings.' },
-            { icon: '📚', title: 'Quiet Study Zone',   desc: 'Peaceful daytime atmosphere — bring your laptop.' },
-            { icon: '🔥', title: 'Outdoor Fire Pits',  desc: 'Gather around the fire under the stars all summer.' },
-            { icon: '📍', title: 'Prime Location',     desc: 'Right on Bank Street, steps from downtown Ottawa.' },
-            { icon: '🎲', title: 'Board Games Library',desc: 'Chess, Ludo, cards, dice & more — free to play.' },
-          ].map((a) => (
+          {AMENITIES.map((a) => (
             <div
               key={a.title}
               className="bg-stone-900 border border-stone-800 hover:border-amber-500/40 rounded-2xl p-5 transition-colors group"
@@ -259,49 +208,37 @@ export default function Landing() {
       {/* ===================== Reviews ===================== */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
-          <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">From our guests</div>
+          <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.reviews_label')}</div>
           <div className="font-serif text-3xl text-stone-100">
-            4.1 ★ &nbsp;<span className="text-stone-500 text-base">on Google · 600+ reviews</span>
+            4.1 ★ &nbsp;<span className="text-stone-500 text-base">{t('landing.reviews_rating')}</span>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <Review
-            text="Extremely friendly staff and great vibes. They showed us how to use the hookahs and were very attentive. Best hookah lounge in the Ottawa region by far."
-            author="Hans G."
-          />
-          <Review
-            text="Great ambiance and very well maintained by manager/owner and staff."
-            author="Local guide"
-          />
-          <Review
-            text="Still maintaining the old vibes which is good. The mint tea is good."
-            author="Fawaaz A."
-          />
+          <Review text={t('landing.review1_text')} author={t('landing.review1_author')} />
+          <Review text={t('landing.review2_text')} author={t('landing.review2_author')} />
+          <Review text={t('landing.review3_text')} author={t('landing.review3_author')} />
         </div>
       </section>
 
-      {/* ===================== Quote ===================== */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
-        <blockquote className="font-serif text-2xl sm:text-3xl text-stone-200 leading-relaxed">
-          “The best conversations happen when the smoke is slow and the night is long.”
+      {/* Quote */}
+      <section style={{maxWidth:'48rem',margin:'0 auto',padding:'4rem 1rem',textAlign:'center'}}>
+        <blockquote style={{fontFamily:'serif',fontSize:'clamp(1.25rem,3vw,1.875rem)',color:'#e5e7eb',lineHeight:1.6}}>
+          {'”'}{t('landing.quote')}{'”'}
         </blockquote>
-        <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mt-4">House Rule No. 1</div>
+        <div style={{color:'#c9a227',fontSize:'0.75rem',letterSpacing:'0.3em',textTransform:'uppercase',marginTop:'1rem'}}>
+          {t('landing.house_rule')}
+        </div>
       </section>
 
       {/* ===================== CTA strip ===================== */}
       <section className="bg-stone-900 border-t border-b border-stone-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <div className="font-serif text-2xl text-amber-400">Already at the lounge?</div>
-            <div className="text-stone-400 text-sm mt-1">
-              Order without flagging down a server. Your tab updates in real time.
-            </div>
+            <div className="font-serif text-2xl text-amber-400">{t('landing.cta_title')}</div>
+            <div className="text-stone-400 text-sm mt-1">{t('landing.cta_desc')}</div>
           </div>
-          <Link
-            to="/order"
-            className="px-6 py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors"
-          >
-            Order now
+          <Link to="/order" className="px-6 py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors">
+            {t('landing.order_now')}
           </Link>
         </div>
       </section>

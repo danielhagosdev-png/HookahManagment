@@ -64,7 +64,7 @@ router.get('/menu', async (_req, res, next) => {
       if (hasFgTable) {
         ({ rows: items } = await query(
           `SELECT mi.id, mi.category_id, mi.name, mi.description,
-                  mi.price_cents, mi.is_shisha,
+                  mi.price_cents, mi.is_shisha, mi.image_url,
                   mi.availability,
                   mi.flavor_group_id,
                   fg.name    AS flavor_group_name,
@@ -77,7 +77,7 @@ router.get('/menu', async (_req, res, next) => {
       } else {
         ({ rows: items } = await query(
           `SELECT id, category_id, name, description, price_cents, is_shisha,
-                  availability, NULL AS flavor_group_id, NULL AS flavor_group_name
+                  image_url, availability, NULL AS flavor_group_id, NULL AS flavor_group_name
              FROM menu_items
             WHERE COALESCE(availability, 'in_stock') = 'in_stock'
             ORDER BY name ASC`,
@@ -87,7 +87,7 @@ router.get('/menu', async (_req, res, next) => {
       // Pre-migration: use old is_available column
       ({ rows: items } = await query(
         `SELECT id, category_id, name, description, price_cents, is_shisha,
-                'in_stock' AS availability,
+                image_url, 'in_stock' AS availability,
                 NULL AS flavor_group_id, NULL AS flavor_group_name
            FROM menu_items
           WHERE is_available = TRUE
@@ -387,6 +387,22 @@ router.get('/wifi', async (_req, res, next) => {
     const data = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     cache.set('public_wifi', data, 60);
     res.json(data);
+  } catch (err) { next(err); }
+});
+
+// ── GET /api/public/social ────────────────────────────────────────────────────
+router.get('/social', async (_req, res, next) => {
+  try {
+    const { rows } = await query(
+      `SELECT key, value FROM lounge_settings
+        WHERE key IN ('social_instagram','social_twitter','social_facebook')`,
+    );
+    const data = Object.fromEntries(rows.map((r) => [r.key, r.value || null]));
+    res.json({
+      instagram: data.social_instagram || null,
+      twitter:   data.social_twitter   || null,
+      facebook:  data.social_facebook  || null,
+    });
   } catch (err) { next(err); }
 });
 

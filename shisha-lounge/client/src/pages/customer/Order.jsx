@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { flavorImg } from '../../utils/flavorImg';
 
@@ -17,6 +18,7 @@ function money(cents) { return `$${(cents / 100).toFixed(2)}`; }
 
 export default function CustomerOrder() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [tables, setTables] = useState([]);
   const [menu, setMenu]     = useState([]);
@@ -137,10 +139,8 @@ export default function CustomerOrder() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
       <header className="text-center mb-10">
         <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">Self-serve ordering</div>
-        <h1 className="font-serif text-4xl sm:text-5xl text-stone-100">Order at your table</h1>
-        <p className="text-stone-400 mt-3 max-w-xl mx-auto text-sm">
-          Pick your table number from the menu on your seat. We'll deliver your order — no need to flag anyone down.
-        </p>
+        <h1 className="font-serif text-4xl sm:text-5xl text-stone-100">{t('order.title')}</h1>
+        <p className="text-stone-400 mt-3 max-w-xl mx-auto text-sm">{t('order.subtitle')}</p>
       </header>
 
       {error && (
@@ -152,30 +152,29 @@ export default function CustomerOrder() {
       {/* Step 1: pick a table */}
       <section className="bg-stone-900 border border-stone-800 rounded-2xl p-5 mb-6">
         <label className="block text-xs uppercase tracking-widest text-stone-400 mb-2">
-          Step 1 · Your table
+          {t('order.step1')}
         </label>
         <select
           value={tableId}
           onChange={(e) => { setTableId(e.target.value); setCart({}); }}
           className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
-          <option value="">— Select your table —</option>
+          <option value="">{t('order.select_table')}</option>
           {tables.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
           ))}
         </select>
         {checkingSession && (
-          <div className="text-xs text-stone-400 mt-2">Checking your table…</div>
+          <div className="text-xs text-stone-400 mt-2">{t('order.checking')}</div>
         )}
         {sessionInfo && !sessionInfo.has_open_session && (
           <div className="mt-3 text-sm bg-amber-900/30 border border-amber-700/50 text-amber-100 rounded-lg p-3">
-            <strong>Your table doesn't have an open tab yet.</strong> Please flag down a server to start a tab,
-            then come back to this page.
+            <strong>{t('order.no_tab')}</strong> Please flag down a server to start a tab, then come back to this page.
           </div>
         )}
         {sessionInfo && sessionInfo.has_open_session && (
           <div className="mt-3 text-sm text-emerald-300">
-            ✓ Your tab is open on <strong>{sessionInfo.table_label}</strong>. Add items below.
+            ✓ {t('order.tab_open')} <strong>{sessionInfo.table_label}</strong>. {t('order.add_items')}
           </div>
         )}
       </section>
@@ -185,7 +184,7 @@ export default function CustomerOrder() {
           {/* Menu */}
           <section className="lg:col-span-2 space-y-8">
             <div className="text-xs uppercase tracking-widest text-stone-400 mb-2">
-              Step 2 · Pick your items
+              {t('order.step2')}
             </div>
             {menu.map((cat) => (
               <div key={cat.id}>
@@ -240,12 +239,12 @@ export default function CustomerOrder() {
           <aside className="lg:sticky lg:top-24 self-start">
             <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-stone-800">
-                <div className="text-xs uppercase tracking-widest text-stone-400">Step 3 · Review</div>
-                <div className="font-serif text-xl text-amber-400">Your order</div>
+                <div className="text-xs uppercase tracking-widest text-stone-400">{t('order.step3')}</div>
+                <div className="font-serif text-xl text-amber-400">{t('order.title')}</div>
               </div>
               {cartLines.length === 0 ? (
                 <div className="px-5 py-8 text-center text-sm text-stone-400">
-                  Your cart is empty.<br />Tap an item on the left to add it.
+                  {t('order.cart_empty')}
                 </div>
               ) : (
                 <ul className="divide-y divide-stone-800">
@@ -279,20 +278,20 @@ export default function CustomerOrder() {
               )}
               <div className="px-5 py-4 border-t border-stone-800 space-y-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-stone-400">Subtotal</span>
+                  <span className="text-stone-400">{t('order.subtotal')}</span>
                   <span>{money(subtotal)}</span>
                 </div>
                 <div className="text-xs text-stone-500">Tax and any extras are added on your final bill.</div>
 
                 {/* ── Identity panel ── */}
                 <div>
-                  <div className="text-xs text-stone-400 uppercase tracking-widest mb-2">Earn loyalty points?</div>
+                  <div className="text-xs text-stone-400 uppercase tracking-widest mb-2">{t('order.loyalty_title')}</div>
                   {/* Mode tabs */}
                   <div className="flex rounded-lg overflow-hidden border border-stone-700 mb-3">
                     {[
-                      { key: 'guest',    label: 'Skip' },
-                      { key: 'signin',   label: 'Sign In' },
-                      { key: 'register', label: 'New? Join' },
+                      { key: 'guest',    label: t('order.skip') },
+                      { key: 'signin',   label: t('order.sign_in') },
+                      { key: 'register', label: t('order.join') },
                     ].map(({ key, label }) => (
                       <button
                         key={key}
@@ -307,7 +306,7 @@ export default function CustomerOrder() {
                   </div>
 
                   {identityMode === 'guest' && (
-                    <p className="text-xs text-stone-500">Ordering as guest — no points earned.</p>
+                    <p className="text-xs text-stone-500">{t('order.guest_note')}</p>
                   )}
 
                   {identityMode === 'signin' && (
@@ -357,7 +356,7 @@ export default function CustomerOrder() {
                   disabled={submitting || cartLines.length === 0}
                   className="w-full py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors disabled:opacity-50"
                 >
-                  {submitting ? 'Sending…' : `Place order · ${money(subtotal)}`}
+                  {submitting ? t('common.loading') : `${t('order.place_order')} · ${money(subtotal)}`}
                 </button>
               </div>
             </div>

@@ -3,13 +3,16 @@ import { api } from '../../api/client';
 import NotificationSettings from './NotificationSettings.jsx';
 
 const LOUNGE_KEYS = [
-  { key: 'lounge_name',    label: 'Lounge Name' },
-  { key: 'lounge_address', label: 'Address' },
-  { key: 'lounge_phone',   label: 'Phone' },
-  { key: 'business_hours', label: 'Business Hours' },
-  { key: 'wifi_ssid',      label: 'Wi-Fi SSID' },
-  { key: 'wifi_password',  label: 'Wi-Fi Password' },
-  { key: 'display_currency', label: 'Display Currency (e.g. USD)' },
+  { key: 'lounge_name',       label: 'Lounge Name' },
+  { key: 'lounge_address',    label: 'Address' },
+  { key: 'lounge_phone',      label: 'Phone' },
+  { key: 'business_hours',    label: 'Business Hours' },
+  { key: 'wifi_ssid',         label: 'Wi-Fi SSID' },
+  { key: 'wifi_password',     label: 'Wi-Fi Password' },
+  { key: 'display_currency',  label: 'Display Currency (e.g. USD)' },
+  { key: 'social_instagram',  label: 'Instagram URL' },
+  { key: 'social_twitter',    label: 'Twitter / X URL' },
+  { key: 'social_facebook',   label: 'Facebook URL' },
 ];
 
 const RECEIPT_KEYS = [

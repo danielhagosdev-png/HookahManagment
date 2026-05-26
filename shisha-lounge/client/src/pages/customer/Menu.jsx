@@ -4,15 +4,14 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
+import { flavorImg } from '../../utils/flavorImg';
 
 function money(cents) { return `$${(cents / 100).toFixed(2)}`; }
 
-// ── Category config ───────────────────────────────────────────────────────────
-// Full flavor image map — maintained in src/utils/flavorImg.js (shared with Order.jsx)
-// Keys are matched case-insensitively against the item name.
-// Order matters: more specific keys (e.g. 'double apple') before generic ones.
-const FLAVOR_IMGS = {
+// ── (image map moved to src/utils/flavorImg.js) ──────────────────────────────
+const FLAVOR_IMGS_UNUSED = {
   // ── Apples ──────────────────────────────────────────────────────────────
   'double apple':    'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=120&h=120&fit=crop&q=80',
   'two apples':      'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=120&h=120&fit=crop&q=80',
@@ -102,16 +101,7 @@ const FLAVOR_IMGS = {
   'peach ice':       'https://images.unsplash.com/photo-1595743825637-cdafc8ad4173?w=120&h=120&fit=crop&q=80',
 };
 
-// Match item name against flavor image map — longer/more specific keys checked first.
-function flavorImg(name) {
-  const lower = name.toLowerCase();
-  // Sort by key length descending so specific matches win over generic ones
-  const sorted = Object.entries(FLAVOR_IMGS).sort((a, b) => b[0].length - a[0].length);
-  for (const [key, url] of sorted) {
-    if (lower.includes(key)) return url;
-  }
-  return null;
-}
+// flavorImg imported from ../../utils/flavorImg
 
 const CAT = {
   'Shisha': {
@@ -221,14 +211,15 @@ function WifiModal({ onClose }) {
 
 // ── Reusable item card ────────────────────────────────────────────────────────
 function MenuItemCard({ item, cfg }) {
-  const fImg = flavorImg(item.name);
+  // Priority: manager-set image_url → flavor name match → icon fallback
+  const displayImg = item.image_url || flavorImg(item.name);
   return (
     <article
       className="flex gap-4 rounded-2xl p-4 border border-stone-800 hover:border-amber-500/30 transition-all"
       style={{ background: 'rgba(255,255,255,0.02)' }}
     >
-      {fImg ? (
-        <img src={fImg} alt={item.name} loading="lazy"
+      {displayImg ? (
+        <img src={displayImg} alt={item.name} loading="lazy"
           className="shrink-0 w-16 h-16 rounded-xl object-cover"
           style={{ border: `1px solid ${cfg.accent}30` }} />
       ) : (
@@ -260,6 +251,7 @@ function MenuItemCard({ item, cfg }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function CustomerMenu() {
+  const { t } = useTranslation();
   const [menu,    setMenu]    = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(null);
@@ -343,7 +335,7 @@ export default function CustomerMenu() {
                 className="font-playfair text-3xl sm:text-5xl font-black"
                 style={{ background: 'linear-gradient(135deg, #c9a227, #f0d060)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
               >
-                Our Menu
+                {t('menu.title')}
               </h1>
               <p className="text-stone-400 mt-2 text-sm">Order at your table · Prices in CAD · Tax added at checkout</p>
             </>

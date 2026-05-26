@@ -40,14 +40,12 @@ const cache                       = require('../utils/cache');
 
 function relativeTime(date) {
   if (!date) return 'Never';
-  const mins = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
-  if (mins < 1)   return 'Just now';
-  if (mins < 60)  return `${mins} min ago`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (h < 24)    return m > 0 ? `${h}h ${m}m ago` : `${h}h ago`;
-  const d = Math.floor(h / 24);
-  return `${d}d ago`;
+  const totalMins = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
+  if (totalMins < 1) return '0d 0h 0m';
+  const d = Math.floor(totalMins / 1440);
+  const h = Math.floor((totalMins % 1440) / 60);
+  const m = totalMins % 60;
+  return `${d}d ${h}h ${m}m`;
 }
 
 // ── Settings ──────────────────────────────────────────────────────────────────

@@ -245,6 +245,7 @@ function ItemModal({ item, categories, groups, onClose, onSaved }) {
   const [desc,        setDesc]       = useState(item.description || '');
   const [isShisha,    setIsShisha]   = useState(item.is_shisha || false);
   const [avail,       setAvail]      = useState(item.availability || 'in_stock');
+  const [imageUrl,    setImageUrl]   = useState(item.image_url || '');
   const [busy,        setBusy]       = useState(false);
 
   const submit = async (e) => {
@@ -260,6 +261,7 @@ function ItemModal({ item, categories, groups, onClose, onSaved }) {
       is_shisha:       isShisha,
       availability:    avail,
       flavor_group_id: groupId ? Number(groupId) : null,
+      image_url:       imageUrl.trim() || null,
     };
     try {
       if (isNew) await api.post('/api/menu/items', body);
@@ -300,6 +302,20 @@ function ItemModal({ item, categories, groups, onClose, onSaved }) {
         </div>
         <Field label="Description">
           <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} className={inp} placeholder="Optional description…" />
+        </Field>
+        <Field label="Image URL (optional)">
+          <div className="flex gap-2 items-center">
+            <input
+              type="url"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className={inp}
+              placeholder="https://example.com/photo.jpg"
+            />
+            {imageUrl && (
+              <img src={imageUrl} alt="preview" className="w-10 h-10 rounded object-cover shrink-0 border border-stone-600" onError={(e) => { e.target.style.display = 'none'; }} />
+            )}
+          </div>
         </Field>
         <label className="flex items-center gap-2 text-sm text-stone-300 cursor-pointer">
           <input type="checkbox" checked={isShisha} onChange={(e) => setIsShisha(e.target.checked)} className="accent-amber-500" />

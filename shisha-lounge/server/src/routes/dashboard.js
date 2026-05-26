@@ -181,6 +181,7 @@ router.get('/active-staff', async (_req, res, next) => {
   try {
     const { rows } = await query(
       `SELECT a.id AS attendance_id, s.id, s.name, s.role,
+              s.photo_url,
               a.clocked_in_at,
               EXTRACT(EPOCH FROM (NOW() - a.clocked_in_at))::int AS seconds_on_shift
          FROM attendance a
@@ -188,6 +189,26 @@ router.get('/active-staff', async (_req, res, next) => {
         WHERE a.clocked_out_at IS NULL
           AND a.clocked_in_at::date = CURRENT_DATE
         ORDER BY a.clocked_in_at ASC`,
+    );
+    res.json(rows);
+  } catch (err) { next(err); }
+});
+
+// GET /api/dashboard/team — all active employees with live clocked-in status
+router.get('/team', async (_req, res, next) => {
+  try {
+    const { rows } = await query(
+      `SELECT s.id, s.name, s.role, s.photo_url,
+              s.employment_status AS status,
+              CASE WHEN a.id IS NOT NULL THEN TRUE ELSE FALSE END AS is_clocked_in,
+              a.clocked_in_at
+         FROM staff s
+         LEFT JOIN attendance a
+           ON a.staff_id = s.id
+          AND a.clocked_out_at IS NULL
+          AND a.clocked_in_at::date = CURRENT_DATE
+        WHERE s.is_active = TRUE
+        ORDER BY is_clocked_in DESC, s.name ASC`,
     );
     res.json(rows);
   } catch (err) { next(err); }

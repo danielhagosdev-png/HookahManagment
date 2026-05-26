@@ -47,7 +47,7 @@ router.get('/', async (_req, res, next) => {
       if (tbl.length > 0) {
         ({ rows: items } = await query(
           `SELECT mi.id, mi.category_id, mi.name, mi.description,
-                  mi.price_cents, mi.is_shisha,
+                  mi.price_cents, mi.is_shisha, mi.image_url,
                   COALESCE(mi.availability,'in_stock') AS availability,
                   mi.is_available, mi.flavor_group_id,
                   fg.name AS flavor_group_name
@@ -58,6 +58,7 @@ router.get('/', async (_req, res, next) => {
       } else {
         ({ rows: items } = await query(
           `SELECT id, category_id, name, description, price_cents, is_shisha,
+                  image_url,
                   COALESCE(availability,'in_stock') AS availability,
                   is_available, NULL AS flavor_group_id, NULL AS flavor_group_name
              FROM menu_items ORDER BY name ASC`,
@@ -66,6 +67,7 @@ router.get('/', async (_req, res, next) => {
     } else {
       ({ rows: items } = await query(
         `SELECT id, category_id, name, description, price_cents, is_shisha,
+                image_url,
                 CASE WHEN is_available THEN 'in_stock' ELSE 'out_of_stock' END AS availability,
                 is_available, NULL AS flavor_group_id, NULL AS flavor_group_name
            FROM menu_items ORDER BY name ASC`,
@@ -310,6 +312,7 @@ const ItemSchema = z.object({
   availability:      z.enum(['in_stock','out_of_stock','coming_soon']).optional(),
   flavor_group_id:   z.number().int().positive().nullable().optional(),
   inventory_item_id: z.number().int().positive().nullable().optional(),
+  image_url:         z.string().trim().url().nullable().optional(),
 });
 
 router.post('/items', async (req, res, next) => {
@@ -328,21 +331,22 @@ router.post('/items', async (req, res, next) => {
       ({ rows } = await query(
         `INSERT INTO menu_items
            (category_id, name, description, price_cents, is_shisha,
-            availability, is_available, flavor_group_id, inventory_item_id)
-         VALUES ($1,$2,$3,$4,COALESCE($5,FALSE),$6,$6='in_stock',$7,$8)
+            availability, is_available, flavor_group_id, inventory_item_id, image_url)
+         VALUES ($1,$2,$3,$4,COALESCE($5,FALSE),$6,$6='in_stock',$7,$8,$9)
          RETURNING id, category_id, name, description, price_cents,
-                   is_shisha, availability, is_available, flavor_group_id, created_at`,
+                   is_shisha, availability, is_available, flavor_group_id, image_url, created_at`,
         [b.category_id, b.name, b.description ?? null, b.price_cents,
-         b.is_shisha ?? null, avail, b.flavor_group_id ?? null, b.inventory_item_id ?? null],
+         b.is_shisha ?? null, avail, b.flavor_group_id ?? null, b.inventory_item_id ?? null,
+         b.image_url ?? null],
       ));
     } else {
       ({ rows } = await query(
         `INSERT INTO menu_items
-           (category_id, name, description, price_cents, is_shisha, is_available, inventory_item_id)
-         VALUES ($1,$2,$3,$4,COALESCE($5,FALSE),TRUE,$6)
-         RETURNING id, category_id, name, description, price_cents, is_shisha, is_available, created_at`,
+           (category_id, name, description, price_cents, is_shisha, is_available, inventory_item_id, image_url)
+         VALUES ($1,$2,$3,$4,COALESCE($5,FALSE),TRUE,$6,$7)
+         RETURNING id, category_id, name, description, price_cents, is_shisha, is_available, image_url, created_at`,
         [b.category_id, b.name, b.description ?? null, b.price_cents,
-         b.is_shisha ?? null, b.inventory_item_id ?? null],
+         b.is_shisha ?? null, b.inventory_item_id ?? null, b.image_url ?? null],
       ));
     }
     bustCache();
@@ -366,7 +370,7 @@ router.patch('/items/:id', async (req, res, next) => {
     const sets = []; const params = []; let i = 1;
 
     // Always-safe columns
-    for (const k of ['category_id','name','description','price_cents','is_shisha','inventory_item_id']) {
+    for (const k of ['category_id','name','description','price_cents','is_shisha','inventory_item_id','image_url']) {
       if (b[k] !== undefined) { sets.push(`${k} = $${i++}`); params.push(b[k]); }
     }
 
@@ -392,7 +396,7 @@ router.patch('/items/:id', async (req, res, next) => {
     const { rows } = await query(
       `UPDATE menu_items SET ${sets.join(', ')} WHERE id = $${i}
        RETURNING id, category_id, name, description, price_cents,
-                 is_shisha, is_available, updated_at`,
+                 is_shisha, is_available, image_url, updated_at`,
       params,
     );
     if (!rows.length) throw httpError(404, 'Item not found');

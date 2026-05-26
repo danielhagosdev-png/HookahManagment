@@ -17,10 +17,20 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const config = require('./config');
 
+// Allowed origins: the configured web client + anything from the lounge LAN
+// (React Native / Expo app connecting from 192.168.x.x devices).
+function isAllowedOrigin(origin) {
+  if (!origin) return true;                              // native mobile (no Origin header)
+  if (origin === config.clientOrigin) return true;      // web admin client
+  if (/^https?:\/\/192\.168\.\d+\.\d+/.test(origin)) return true; // lounge LAN devices
+  if (/^https?:\/\/localhost/.test(origin)) return true;           // local dev
+  return false;
+}
+
 function attachSocket(httpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: config.clientOrigin,
+      origin: isAllowedOrigin,
       credentials: true,
     },
   });

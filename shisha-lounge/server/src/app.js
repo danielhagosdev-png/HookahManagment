@@ -61,8 +61,19 @@ function buildApp() {
 
   app.disable('x-powered-by');
   app.use(helmet());
+  // Allow the web client + any device on the lounge LAN (mobile app, etc.)
   app.use(cors({
-    origin: config.clientOrigin,
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);  // same-origin / server-to-server
+      if (
+        origin === config.clientOrigin ||
+        /^https?:\/\/192\.168\.\d+\.\d+/.test(origin) ||
+        /^https?:\/\/localhost/.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      callback(new Error(`CORS: origin not allowed — ${origin}`));
+    },
     credentials: true,
   }));
   app.use(express.json({ limit: '1mb' }));

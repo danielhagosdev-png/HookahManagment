@@ -51,6 +51,8 @@ export default function Dashboard() {
   const [comp,          setComp]          = useState(null);
   const [cleaningZones, setCleaningZones] = useState([]);
   const [newCust,       setNewCust]       = useState(null);
+  const [activeStaff,   setActiveStaff]   = useState([]);
+  const [team,          setTeam]          = useState([]);
   const [error,         setError]         = useState(null);
   const [refreshing,      setRefreshing]      = useState(false);
   const [soundOn,         setSoundOn]         = useState(isSoundEnabled());
@@ -68,12 +70,16 @@ export default function Dashboard() {
       api.get('/api/dashboard/comparison').catch(() => null),
       api.get('/api/cleaning-zones/status').catch(() => []),
       api.get('/api/manager/new-customers-summary').catch(() => null),
-    ]).then(([d, r, c, cz, nc]) => {
+      api.get('/api/dashboard/active-staff').catch(() => []),
+      api.get('/api/dashboard/team').catch(() => []),
+    ]).then(([d, r, c, cz, nc, as_, tm]) => {
       setData(d);
       setRevenue(r);
       setComp(c);
       setCleaningZones(cz || []);
       setNewCust(nc);
+      setActiveStaff(as_ || []);
+      setTeam(tm || []);
     }).catch((e) => {
       setError(e.message);
     }).finally(() => {
@@ -237,7 +243,7 @@ export default function Dashboard() {
 
       {/* Summary stats */}
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-        <Stat label="Employees"        value={data.employees}          icon="👥" />
+        <Link to="/admin/employees"><Stat label="Employees" value={data.employees} icon="👥" /></Link>
         <Stat label="On shift now"     value={data.attendance_today}   icon="🕒" />
         <Stat label="Low stock"        value={data.low_stock}          icon="📦" tone={data.low_stock > 0 ? 'warn' : ''} />
         <Stat label="Today's revenue"  value={money(data.revenue_today)} icon="💰" tone="accent" />
@@ -257,6 +263,32 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {/* Our Team grid */}
+      {team.length > 0 && (
+        <div className="bg-slate-800 border border-slate-700 rounded-xl px-5 py-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="text-xs uppercase tracking-widest text-slate-400">Our Team</div>
+              <div className="text-sm text-slate-300 mt-0.5">
+                <span className="text-emerald-400 font-semibold">{team.filter((e) => e.is_clocked_in).length}</span>
+                <span className="text-slate-500"> on shift · </span>
+                <span className="text-slate-300 font-semibold">{team.length}</span>
+                <span className="text-slate-500"> total</span>
+              </div>
+            </div>
+            <Link to="/admin/employees"
+              className="text-xs text-amber-400 hover:text-amber-300 border border-amber-500/30 hover:border-amber-500/60 px-3 py-1.5 rounded-lg transition-colors">
+              View all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+            {team.map((emp) => (
+              <TeamCard key={emp.id} emp={emp} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Equipment health quick-stats */}
       {((data.equipment_broken || 0) + (data.equipment_needs_repair || 0)) > 0 && (
@@ -459,13 +491,122 @@ export default function Dashboard() {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
+function TeamCard({ emp }) {
+  const initials = emp.name
+    ? emp.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+    : '?';
+
+  const clockedIn = emp.clocked_in_at
+    ? new Date(emp.clocked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : null;
+
+  return (
+    <div className="flex flex-col items-center gap-2 p-3 rounded-xl border border-slate-700 hover:border-amber-500/40 bg-slate-900/50 transition-colors group relative"
+      style={{ minWidth: 0 }}>
+
+      {/* Avatar */}
+      <div className="relative">
+        {emp.photo_url ? (
+          <img
+            src={emp.photo_url}
+            alt={emp.name}
+            className="w-12 h-12 rounded-full object-cover border-2 border-slate-600 group-hover:border-amber-500/60 transition-colors"
+          />
+        ) : (
+          <div
+            className="w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold border-2 border-slate-600 group-hover:border-amber-500/60 transition-colors"
+            style={{ background: '#1e1a0e', color: '#c9a227' }}
+          >
+            {initials}
+          </div>
+        )}
+        {/* Status dot */}
+        <span
+          className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-900"
+          style={{ background: emp.is_clocked_in ? '#22c55e' : '#4b5563' }}
+          title={emp.is_clocked_in ? 'On shift' : 'Off shift'}
+        />
+      </div>
+
+      {/* Name */}
+      <div className="text-center" style={{ minWidth: 0, width: '100%' }}>
+        <div className="text-xs font-medium text-slate-200 truncate leading-tight">
+          {emp.name.split(' ')[0]}
+        </div>
+        <div className="text-[10px] text-slate-500 capitalize truncate">
+          {emp.role.replace(/_/g, ' ')}
+        </div>
+      </div>
+
+      {/* Tooltip */}
+      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-20 pointer-events-none">
+        <div className="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs whitespace-nowrap shadow-xl">
+          <div className="font-semibold text-slate-100">{emp.name}</div>
+          <div className="text-slate-400 capitalize">{emp.role.replace(/_/g, ' ')}</div>
+          <div className={`mt-1 font-medium ${emp.is_clocked_in ? 'text-emerald-400' : 'text-slate-500'}`}>
+            {emp.is_clocked_in ? `● On shift since ${clockedIn}` : '○ Off shift'}
+          </div>
+        </div>
+        <div className="w-2 h-2 bg-slate-900 border-r border-b border-slate-600 rotate-45 mx-auto -mt-1" />
+      </div>
+    </div>
+  );
+}
+
+function StaffAvatar({ staff }) {
+  const initials = staff.name
+    ? staff.name.trim()[0].toUpperCase()
+    : '?';
+
+  const clockedIn = staff.clocked_in_at
+    ? new Date(staff.clocked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '';
+
+  const mins = Math.floor((staff.seconds_on_shift || 0) / 60);
+  const duration = mins >= 60
+    ? `${Math.floor(mins / 60)}h ${mins % 60}m`
+    : `${mins}m`;
+
+  return (
+    <div className="relative group flex flex-col items-center gap-1">
+      {staff.photo_url ? (
+        <img
+          src={staff.photo_url}
+          alt={staff.name}
+          className="w-10 h-10 rounded-full object-cover border-2 border-slate-600 group-hover:border-amber-500 transition-colors"
+        />
+      ) : (
+        <div
+          className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold border-2 border-slate-600 group-hover:border-amber-500 transition-colors"
+          style={{ background: '#1e1a0e', color: '#c9a227' }}
+        >
+          {initials}
+        </div>
+      )}
+      <span className="text-[10px] text-slate-400 max-w-[48px] truncate text-center leading-tight">
+        {staff.name.split(' ')[0]}
+      </span>
+
+      {/* Tooltip */}
+      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-20 pointer-events-none">
+        <div className="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs whitespace-nowrap shadow-xl">
+          <div className="font-semibold text-slate-100">{staff.name}</div>
+          <div className="text-slate-400 capitalize">{staff.role.replace('_', ' ')}</div>
+          {clockedIn && <div className="text-slate-500 mt-0.5">In at {clockedIn} · {duration}</div>}
+        </div>
+        <div className="w-2 h-2 bg-slate-900 border-r border-b border-slate-600 rotate-45 mx-auto -mt-1" />
+      </div>
+    </div>
+  );
+}
+
 function Stat({ label, value, icon, tone }) {
   const toneCls =
     tone === 'accent' ? 'bg-amber-500/10 border-amber-500/40 text-amber-300' :
     tone === 'warn'   ? 'bg-rose-500/10  border-rose-500/40  text-rose-300'  :
                         'bg-slate-800 border-slate-700';
   return (
-    <div className={`rounded-xl border p-4 ${toneCls}`}>
+    <div className={`rounded-xl border p-4 ${toneCls} transition-all hover:ring-2 hover:ring-amber-500/40`}>
       <div className="flex items-center justify-between">
         <div className="text-xs uppercase tracking-widest text-slate-400">{label}</div>
         <div className="text-xl opacity-80">{icon}</div>

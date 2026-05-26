@@ -262,7 +262,7 @@ function ZoneCard({ zone, intervalMins, onMarkCleaned, onViewRequests, justClean
           <div>
             <div style={{ color: '#666' }}>Last cleaned</div>
             <div style={{ color: '#ccc', fontWeight: zone.status === 'clean' ? 600 : 400 }}>
-              {fmtShiftCleaned(zone.last_cleaned_at)}
+              {zone.last_cleaned_relative || fmtShiftCleaned(zone.last_cleaned_at)}
             </div>
           </div>
           <div>
