@@ -1,0 +1,66 @@
+[
+  {
+    "id": "add-waiter",
+    "icon": "👥",
+    "title": "Add a Waiter",
+    "color": "#3b82f6",
+    "summary": "Create a new staff account so they can log in and start taking orders.",
+    "steps": [
+      { "label": "Open Employees", "detail": "Click Employees in the left sidebar." },
+      { "label": "Add Employee", "detail": "Click the + Add Employee button in the top-right corner." },
+      { "label": "Fill in details", "detail": "Enter the staff member's full name, role (waiter / manager / admin), and a 4–8 digit PIN they will use to log in." },
+      { "label": "Set pay type", "detail": "Choose Hourly or Salary. For hourly, enter their hourly rate. For salary, enter the monthly amount." },
+      { "label": "Save", "detail": "Click Save. The staff member can now log in at /login using their name and PIN." }
+    ],
+    "tip": "The waiter must clock in (top-right button in the staff portal) before they can take orders.",
+    "link": "/admin/employees"
+  },
+  {
+    "id": "adjust-inventory",
+    "icon": "📦",
+    "title": "Adjust Inventory",
+    "color": "#10b981",
+    "summary": "Update stock levels, log deliveries, or record wastage.",
+    "steps": [
+      { "label": "Open Inventory", "detail": "Click Inventory in the left sidebar." },
+      { "label": "Find the item", "detail": "Use the search bar or browse by category to locate the item you want to adjust." },
+      { "label": "Click the item", "detail": "Click on the item row to expand its details panel." },
+      { "label": "Edit quantity", "detail": "To set an exact level, click Edit and change the quantity field. To log a movement (delivery or usage), click Stock In or Stock Out and enter the amount." },
+      { "label": "Save", "detail": "Click Save / Confirm. The change is logged with a timestamp and your name in the audit trail." }
+    ],
+    "tip": "Low-stock items are highlighted in red. Set a minimum threshold per item so you get alerts automatically.",
+    "link": "/admin/inventory"
+  },
+  {
+    "id": "generate-payroll",
+    "icon": "💰",
+    "title": "Generate Payroll",
+    "color": "#f59e0b",
+    "summary": "Calculate wages for a pay period and mark them as paid.",
+    "steps": [
+      { "label": "Open Payroll", "detail": "Click Payroll in the left sidebar." },
+      { "label": "Select date range", "detail": "Use the From and To date pickers to set the pay period (e.g. 1st–15th of the month)." },
+      { "label": "Click Generate", "detail": "Click the Generate Payroll button. The system reads attendance records and calculates hours × rate for hourly staff and a prorated amount for salaried staff." },
+      { "label": "Review", "detail": "Check each row: name, total hours, gross pay, any deductions. Click a row to see the full shift breakdown." },
+      { "label": "Mark as Paid", "detail": "Once satisfied, click Mark All as Paid (or mark individual rows). This locks the records and logs the payment in the audit trail." }
+    ],
+    "tip": "Run the Salary Report (/admin/salary-report) after marking paid to get a printable PDF breakdown per employee.",
+    "link": "/admin/payroll"
+  },
+  {
+    "id": "end-of-day",
+    "icon": "🌙",
+    "title": "End the Day",
+    "color": "#8b5cf6",
+    "summary": "Close all tables, clock out staff, and generate the daily summary report.",
+    "steps": [
+      { "label": "Open Dashboard", "detail": "Click Dashboard (◉) at the top of the sidebar." },
+      { "label": "Click End of Day / Night Mode", "detail": "Find the End of Day button in the top-right of the dashboard. This is only visible when there is at least one open table or clocked-in staff member." },
+      { "label": "Confirm", "detail": "A confirmation dialog will appear listing open tables and active staff. Click Confirm End of Day to proceed." },
+      { "label": "Automatic actions", "detail": "The system will: close all open orders, move all tables to 'cleaning' status, clock out any staff still on shift, and generate today's daily summary." },
+      { "label": "Review the report", "detail": "You are redirected to Daily Summary (/admin/daily-summary) where you can review revenue, covers, top items, and tip totals. Print or export as needed." }
+    ],
+    "tip": "You can view any previous day's summary at any time from Daily Summary in the sidebar — it won't trigger end-of-day actions.",
+    "link": "/admin/daily-summary"
+  }
+]

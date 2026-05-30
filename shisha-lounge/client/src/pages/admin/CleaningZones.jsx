@@ -39,6 +39,15 @@ function initials(name) {
   return name.split(/\s+/).map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
+// Display-layer name fix: rename legacy "Washroom 1/2" to gendered names
+function displayName(name) {
+  if (!name) return name;
+  const t = name.trim().toLowerCase();
+  if (t === 'washroom 1' || t === 'washroom1') return 'Washroom Gents';
+  if (t === 'washroom 2' || t === 'washroom2') return 'Washroom Ladies';
+  return name;
+}
+
 const STATUS_CFG = {
   clean:   { color: '#22c55e', label: 'Clean',    ring: '#22c55e', pulse: false },
   warning: { color: '#f59e0b', label: 'Due Soon', ring: '#f59e0b', pulse: false },
@@ -241,7 +250,7 @@ function ZoneCard({ zone, intervalMins, onMarkCleaned, onViewRequests, justClean
       <div className="px-4 pt-4 pb-2 flex items-start gap-3">
         <div className="text-2xl shrink-0">{zone.icon}</div>
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-base truncate" style={{ color: zone.color }}>{zone.name}</div>
+          <div className="font-bold text-base truncate" style={{ color: zone.color }}>{displayName(zone.name)}</div>
           {zone.location && (
             <div className="text-xs truncate mt-0.5" style={{ color: '#666' }}>{zone.location}</div>
           )}
@@ -518,9 +527,33 @@ function AssignmentsTab({ zones, staffList }) {
     finally { setBusy((p) => ({ ...p, [zoneId]: false })); }
   };
 
+  // Save All — bulk-saves every zone at once
+  const saveAll = async () => {
+    setMsg(null);
+    let failed = 0;
+    for (const zone of zones) {
+      setBusy((p) => ({ ...p, [zone.id]: true }));
+      try {
+        await api.post('/api/cleaning-assignments/bulk', {
+          zone_id:    zone.id,
+          shift_date: date,
+          staff_ids:  assign[zone.id] || [],
+        });
+        setSaved((p) => ({ ...p, [zone.id]: true }));
+      } catch { failed++; }
+      finally { setBusy((p) => ({ ...p, [zone.id]: false })); }
+    }
+    setMsg(
+      failed === 0
+        ? { type: 'ok',  text: `All ${zones.length} zones saved!` }
+        : { type: 'err', text: `${failed} zone(s) failed to save` },
+    );
+    setTimeout(() => setMsg(null), 3000);
+  };
+
   return (
     <div className="space-y-4">
-      {/* Date picker */}
+      {/* Date picker + Save All */}
       <div className="flex items-center gap-3 flex-wrap">
         <label className="text-sm" style={{ color: '#888' }}>Date</label>
         <input
@@ -531,6 +564,17 @@ function AssignmentsTab({ zones, staffList }) {
           style={{ background: '#1a1a1a', border: '1px solid #2a2a2a', color: '#f0f0f0' }}
         />
         {date === today && <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: '#c9a22722', color: '#c9a227' }}>Today</span>}
+
+        {/* Save All button */}
+        <button
+          onClick={saveAll}
+          disabled={zones.length === 0}
+          className="ml-auto text-xs px-4 py-2 rounded-xl font-semibold disabled:opacity-40 transition-all"
+          style={{ background: '#c9a227', color: '#0d0d0d' }}
+        >
+          💾 Save All
+        </button>
+
         {msg && (
           <span className="text-xs px-2 py-1 rounded-lg" style={{ background: msg.type === 'ok' ? '#16a34a22' : '#dc262622', color: msg.type === 'ok' ? '#86efac' : '#fca5a5' }}>
             {msg.text}
@@ -550,7 +594,7 @@ function AssignmentsTab({ zones, staffList }) {
               <div className="flex items-center gap-2">
                 <span className="text-xl">{zone.icon}</span>
                 <div>
-                  <div className="font-semibold text-sm" style={{ color: zone.color }}>{zone.name}</div>
+                  <div className="font-semibold text-sm" style={{ color: zone.color }}>{displayName(zone.name)}</div>
                   {zone.location && <div className="text-xs" style={{ color: '#666' }}>{zone.location}</div>}
                 </div>
               </div>
@@ -564,27 +608,37 @@ function AssignmentsTab({ zones, staffList }) {
               </button>
             </div>
 
-            {/* Employee chips */}
+            {/* Employee chips — shows real photo if available, else first+last initials */}
             <div className="flex flex-wrap gap-2">
               {staffList.map((s) => {
-                const on = selected.includes(s.id);
+                const on  = selected.includes(s.id);
+                const ini = initials(s.name); // already uses first+last letters
                 return (
                   <button
                     key={s.id}
                     onClick={() => toggleEmployee(zone.id, s.id)}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-all border"
                     style={{
-                      background:   on ? zone.color + '22' : '#1a1a1a',
-                      borderColor:  on ? zone.color + '66' : '#2a2a2a',
-                      color:        on ? zone.color         : '#888',
+                      background:  on ? zone.color + '22' : '#1a1a1a',
+                      borderColor: on ? zone.color + '66' : '#2a2a2a',
+                      color:       on ? zone.color        : '#888',
                     }}
                   >
-                    <span
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold"
-                      style={{ background: on ? zone.color : '#333', color: on ? '#0d0d0d' : '#666' }}
-                    >
-                      {initials(s.name)}
-                    </span>
+                    {s.photo_url ? (
+                      <img
+                        src={s.photo_url}
+                        alt={s.name}
+                        className="w-5 h-5 rounded-full object-cover shrink-0"
+                        style={{ border: `1px solid ${on ? zone.color + '88' : '#444'}` }}
+                      />
+                    ) : (
+                      <span
+                        className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0"
+                        style={{ background: on ? zone.color : '#333', color: on ? '#0d0d0d' : '#666' }}
+                      >
+                        {ini}
+                      </span>
+                    )}
                     {s.name}
                   </button>
                 );
@@ -819,7 +873,7 @@ function ManageZonesTab({ zones, onRefresh }) {
                   <div className="flex items-center gap-2">
                     <span className="text-lg">{z.icon}</span>
                     <div>
-                      <div className="font-medium" style={{ color: z.color }}>{z.name}</div>
+                      <div className="font-medium" style={{ color: z.color }}>{displayName(z.name)}</div>
                     </div>
                   </div>
                 </td>
@@ -902,7 +956,7 @@ function LogsTab({ zones, staffList }) {
             className="rounded-lg px-3 py-1.5 text-sm outline-none"
             style={{ background: '#1a1a1a', border: '1px solid #2a2a2a', color: '#f0f0f0' }}>
             <option value="">All Zones</option>
-            {zones.map((z) => <option key={z.id} value={z.id}>{z.icon} {z.name}</option>)}
+            {zones.map((z) => <option key={z.id} value={z.id}>{z.icon} {displayName(z.name)}</option>)}
           </select>
         </div>
         <div>

@@ -1,10 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SmokeParticles from '../../components/SmokeParticles.jsx';
 
-// All photos are from Unsplash (free license). Swap them for real
-// Bab el Hara photos when you have them. If any URL stops working,
-// the gradient backgrounds underneath keep the page looking good.
 const IMAGES = {
   hero:    'https://images.unsplash.com/photo-1572731973537-e51c1a87fa19?auto=format&fit=crop&w=1800&q=70',
   lounge:  'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1000&q=70',
@@ -17,81 +15,188 @@ const IMAGES = {
   dice:    'https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=800&q=70',
 };
 
+/* ── Scroll-reveal hook ────────────────────────────────────────────────────── */
+function useScrollReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-reveal]');
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } }),
+      { threshold: 0.12 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+/* ── Parallax hookah on mouse move ─────────────────────────────────────────── */
+function useParallax(ref, strength = 18) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onMove = (e) => {
+      const { clientX, clientY, currentTarget } = e;
+      const { left, top, width, height } = currentTarget.getBoundingClientRect();
+      const x = ((clientX - left) / width  - 0.5) * strength;
+      const y = ((clientY - top)  / height - 0.5) * strength;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const onLeave = () => { el.style.transform = 'translate(0,0)'; };
+    const section = el.closest('section') || document.body;
+    section.addEventListener('mousemove', onMove);
+    section.addEventListener('mouseleave', onLeave);
+    return () => { section.removeEventListener('mousemove', onMove); section.removeEventListener('mouseleave', onLeave); };
+  }, [ref, strength]);
+}
+
+/* ── Animated hookah photo ─────────────────────────────────────────────────── */
 function HookahPhoto({ size = 220 }) {
+  const ref = useRef(null);
+  useParallax(ref, 20);
   return (
     <div className="relative flex justify-center" style={{ width: size, height: size }}>
-      {/* Gold glow behind the photo */}
+      {/* Rotating amber ring */}
       <div style={{
-        position: 'absolute', inset: '-20%', borderRadius: '50%',
+        position: 'absolute', inset: '-12px', borderRadius: '50%',
+        border: '1.5px solid transparent',
+        backgroundImage: 'conic-gradient(from 0deg, rgba(201,162,39,0.7) 0%, transparent 40%, rgba(201,162,39,0.5) 60%, transparent 80%, rgba(201,162,39,0.7) 100%)',
+        animation: 'rotateSlow 12s linear infinite',
+      }} />
+      {/* Pulsing glow */}
+      <div style={{
+        position: 'absolute', inset: '-24px', borderRadius: '50%',
         background: 'radial-gradient(circle, rgba(201,162,39,0.35) 0%, transparent 70%)',
         filter: 'blur(20px)',
+        animation: 'glowPulse 3s ease-in-out infinite',
       }} />
-      <img
-        src="/hookah.jpg"
-        alt="Premium hookahs"
-        width={size}
-        height={size}
-        style={{
-          objectFit:    'cover',
-          borderRadius: '50%',
-          border:       '2px solid rgba(201,162,39,0.5)',
-          boxShadow:    '0 0 50px rgba(201,162,39,0.3), 0 20px 60px rgba(0,0,0,0.6)',
-          position:     'relative',
-        }}
-      />
+      <div
+        ref={ref}
+        style={{ position: 'relative', transition: 'transform 0.15s ease-out' }}
+      >
+        <img
+          src="/hookah.jpg"
+          alt="Premium hookahs"
+          width={size}
+          height={size}
+          style={{
+            objectFit:    'cover',
+            borderRadius: '50%',
+            border:       '2px solid rgba(201,162,39,0.55)',
+            boxShadow:    '0 0 50px rgba(201,162,39,0.35), 0 20px 60px rgba(0,0,0,0.6)',
+            display:      'block',
+          }}
+        />
+      </div>
     </div>
   );
 }
 
-// Keep SVG as tiny fallback for nav/icon sizes
-function HookahSVG({ size = 90 }) {
+/* ── Feature card ───────────────────────────────────────────────────────────── */
+function FeatureCard({ image, emoji, title, body, tall = false, contain = false, delay = 0 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 180" fill="none" xmlns="http://www.w3.org/2000/svg"
-      style={{ filter: 'drop-shadow(0 0 16px rgba(201,162,39,0.55))' }} aria-label="hookah">
-      <defs>
-        <linearGradient id="lVase" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%"  stopColor="#c9a227" stopOpacity="0.9"/>
-          <stop offset="50%" stopColor="#f0d060" stopOpacity="1"/>
-          <stop offset="100%" stopColor="#a07010" stopOpacity="0.85"/>
-        </linearGradient>
-        <linearGradient id="lStem" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%"  stopColor="#8a6a10"/>
-          <stop offset="50%" stopColor="#f0d060"/>
-          <stop offset="100%" stopColor="#8a6a10"/>
-        </linearGradient>
-        <radialGradient id="lCoal" cx="50%" cy="50%" r="50%">
-          <stop offset="0%"  stopColor="#ff6020" stopOpacity="0.95"/>
-          <stop offset="60%" stopColor="#c94010" stopOpacity="0.7"/>
-          <stop offset="100%" stopColor="#800000" stopOpacity="0"/>
-        </radialGradient>
-        <radialGradient id="lGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%"  stopColor="#ff9940" stopOpacity="0.7"/>
-          <stop offset="100%" stopColor="#ff6020" stopOpacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle cx="50" cy="24" r="18" fill="url(#lGlow)"/>
-      <ellipse cx="50" cy="28" rx="13" ry="5.5" fill="#6b4a10"/>
-      <ellipse cx="50" cy="26" rx="10" ry="4" fill="url(#lCoal)"/>
-      <ellipse cx="50" cy="24" rx="6" ry="2.5" fill="#ff9040" opacity="0.85"/>
-      <path d="M44 28 Q43 36 44 44 Q46 48 50 48 Q54 48 56 44 Q57 36 56 28 Z" fill="url(#lStem)"/>
-      <path d="M36 80 Q28 72 30 60 Q32 50 44 48 L56 48 Q68 50 70 60 Q72 72 64 80 Q58 90 50 92 Q42 90 36 80 Z" fill="url(#lVase)"/>
-      <path d="M40 58 Q38 66 40 74 Q43 82 48 86" stroke="rgba(255,240,160,0.5)" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-      <rect x="44" y="92" width="12" height="6" rx="3" fill="#c9a227"/>
-      <rect x="47" y="98" width="6" height="30" fill="url(#lStem)"/>
-      <ellipse cx="50" cy="130" rx="22" ry="7" fill="#c9a227" opacity="0.8"/>
-      <ellipse cx="50" cy="128" rx="18" ry="5" fill="#f0d060" opacity="0.5"/>
-      <path d="M30 130 Q28 142 32 148 Q38 155 50 156 Q62 155 68 148 Q72 142 70 130 Z" fill="url(#lVase)"/>
-      <ellipse cx="50" cy="156" rx="20" ry="6" fill="#c9a227" opacity="0.7"/>
-      <path d="M36 72 Q18 74 10 86 Q4 96 8 108" stroke="#c9a227" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.75"/>
-      <circle cx="8" cy="108" r="4" fill="#c9a227" opacity="0.7"/>
-      <path d="M64 72 Q82 74 90 86 Q96 96 92 108" stroke="#c9a227" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.75"/>
-      <circle cx="92" cy="108" r="4" fill="#c9a227" opacity="0.7"/>
-    </svg>
+    <div
+      data-reveal="scale"
+      className="hover-glow bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden group"
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {image && (
+        <div className={`${tall ? 'h-72' : 'h-40'} bg-black overflow-hidden`}>
+          <img
+            src={image}
+            alt={title}
+            loading="lazy"
+            className="w-full h-full transition-transform duration-700 group-hover:scale-108"
+            style={{ objectFit: contain ? 'contain' : 'cover', objectPosition: 'center',
+                     transform: 'scale(1)', transition: 'transform 0.7s ease' }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.07)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+          />
+        </div>
+      )}
+      <div className="p-6">
+        <div className="text-3xl mb-3 inline-block transition-transform duration-300 group-hover:scale-110">{emoji}</div>
+        <h3 className="font-serif text-xl text-amber-400 mb-2">{title}</h3>
+        <p className="text-stone-400 text-sm leading-relaxed">{body}</p>
+      </div>
+    </div>
   );
 }
 
+/* ── Activity card ──────────────────────────────────────────────────────────── */
+function ActivityCard({ image, emoji, title, body, background, delay = 0 }) {
+  return (
+    <div
+      data-reveal
+      className={`relative rounded-2xl overflow-hidden border border-stone-800 group hover-glow ${background || 'bg-stone-950'}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {image && (
+        <>
+          <div
+            className="h-44 bg-cover bg-center bg-stone-800"
+            style={{
+              backgroundImage: `url('${image}')`,
+              transition: 'transform 0.7s ease',
+              transform: 'scale(1)',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.06)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+          />
+          <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-t from-stone-950/90 to-transparent pointer-events-none" />
+        </>
+      )}
+      <div className={`${image ? '-mt-12' : 'pt-8'} relative p-5`}>
+        <div className="text-3xl mb-2 inline-block transition-transform duration-300 group-hover:scale-110">{emoji}</div>
+        <h3 className="font-serif text-xl text-amber-400 mb-1">{title}</h3>
+        <p className="text-stone-400 text-sm leading-relaxed">{body}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ── Amenity chip ───────────────────────────────────────────────────────────── */
+function AmenityCard({ icon, title, desc, delay = 0 }) {
+  return (
+    <div
+      data-reveal
+      className="bg-stone-900 border border-stone-800 rounded-2xl p-5 hover-glow group cursor-default"
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      <div className="text-3xl mb-3 inline-block transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">{icon}</div>
+      <h3 className="font-semibold text-stone-100 mb-1.5 text-sm">{title}</h3>
+      <p className="text-stone-500 text-xs leading-relaxed">{desc}</p>
+    </div>
+  );
+}
+
+/* ── Review card ────────────────────────────────────────────────────────────── */
+function Review({ text, author, delay = 0 }) {
+  return (
+    <figure
+      data-reveal
+      className="bg-stone-950 border border-stone-800 rounded-2xl p-5 hover-glow"
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      <div className="text-amber-500 text-sm mb-2">★★★★★</div>
+      <blockquote className="text-stone-300 leading-relaxed text-sm">"{text}"</blockquote>
+      <figcaption className="text-xs text-stone-500 mt-3">— {author}</figcaption>
+    </figure>
+  );
+}
+
+/* ── Stat counter ───────────────────────────────────────────────────────────── */
+function StatItem({ value, label, delay = 0 }) {
+  return (
+    <div data-reveal className="text-center" style={{ transitionDelay: `${delay}ms` }}>
+      <div className="font-serif text-4xl text-amber-400 animate-glow-text">{value}</div>
+      <div className="text-stone-400 text-xs uppercase tracking-widest mt-1">{label}</div>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════════════════ */
 export default function Landing() {
   const { t } = useTranslation();
+  useScrollReveal();
 
   const AMENITIES = [
     { icon: '🅿️', title: t('landing.am1_title'), desc: t('landing.am1_desc') },
@@ -106,195 +211,205 @@ export default function Landing() {
 
   return (
     <div>
-      {/* Smoke & ember particles — fixed, covers full page */}
       <SmokeParticles />
 
-      {/* ===================== Hero ===================== */}
-      <section className="relative overflow-hidden min-h-[70vh] flex items-center">
-        {/* Background image with fallback gradient */}
+      {/* ═══════════════════════ HERO ═══════════════════════ */}
+      <section className="relative overflow-hidden min-h-[80vh] flex items-center">
+        {/* Background image */}
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${IMAGES.hero}')` }}
+          style={{ backgroundImage: `url('${IMAGES.hero}')`, transform: 'scale(1.05)' }}
           aria-hidden
         />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-br from-stone-950/95 via-stone-950/80 to-amber-950/70"
-        />
-        <div
-          aria-hidden
-          className="absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-amber-500/10 blur-3xl"
-        />
+        {/* Gradient overlays */}
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-stone-950/96 via-stone-950/82 to-amber-950/70" />
+        <div aria-hidden className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-amber-500/8 blur-3xl animate-glow-pulse" />
+        <div aria-hidden className="absolute -bottom-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-brand-500/6 blur-3xl" />
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-24 sm:py-32 text-center w-full">
-          {/* Real hookah photo — centrepiece */}
-          <div className="flex justify-center mb-8">
-            <HookahPhoto size={200} />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-28 sm:py-36 text-center w-full">
+          {/* Floating hookah photo */}
+          <div className="flex justify-center mb-10 animate-fade-in animate-float-y">
+            <HookahPhoto size={210} />
           </div>
-          <div className="text-amber-400 text-xs uppercase tracking-[0.4em] mb-3">{t('landing.hero_tagline')}</div>
-          <h1 className="font-serif text-5xl sm:text-7xl tracking-wide text-amber-400 mb-4 drop-shadow">
+
+          {/* Tagline */}
+          <div
+            className="text-amber-400 text-xs uppercase tracking-[0.5em] mb-4 animate-fade-up"
+            style={{ animationDelay: '0.15s' }}
+          >
+            {t('landing.hero_tagline')}
+          </div>
+
+          {/* Title */}
+          <h1
+            className="font-serif text-6xl sm:text-8xl tracking-wide text-amber-400 mb-5 drop-shadow animate-fade-up animate-glow-text"
+            style={{ animationDelay: '0.25s' }}
+          >
             Bab el Hara
           </h1>
-          <p className="text-stone-200 max-w-xl mx-auto text-lg leading-relaxed">
+
+          {/* Sub */}
+          <p
+            className="text-stone-200 max-w-xl mx-auto text-lg leading-relaxed animate-fade-up"
+            style={{ animationDelay: '0.38s' }}
+          >
             {t('landing.hero_desc')}
           </p>
-          <div className="mt-10 flex flex-wrap gap-3 justify-center">
-            <Link to="/menu" className="px-6 py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors">
+
+          {/* CTA buttons */}
+          <div
+            className="mt-12 flex flex-wrap gap-4 justify-center animate-fade-up"
+            style={{ animationDelay: '0.52s' }}
+          >
+            <Link
+              to="/menu"
+              className="btn-shine relative px-8 py-3.5 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-amber-500/30"
+            >
               {t('landing.browse_menu')}
             </Link>
-            <Link to="/order" className="px-6 py-3 rounded-full border border-stone-100/40 text-stone-100 hover:border-amber-500 hover:text-amber-400 transition-colors backdrop-blur">
+            <Link
+              to="/order"
+              className="px-8 py-3.5 rounded-full border border-stone-100/30 text-stone-100 hover:border-amber-500 hover:text-amber-400 transition-all duration-300 backdrop-blur hover:scale-105"
+            >
               {t('landing.order_table')}
             </Link>
           </div>
-          <div className="mt-10 text-xs text-stone-400">
+
+          {/* Address strip */}
+          <div
+            className="mt-10 text-xs text-stone-500 animate-fade-in"
+            style={{ animationDelay: '0.7s' }}
+          >
             123 Example St, Ottawa &nbsp;·&nbsp;
-            <a href="tel:+16135550100" className="hover:text-amber-400">(613) 555-0100</a>
+            <a href="tel:+16135550100" className="hover:text-amber-400 transition-colors">(613) 555-0100</a>
             &nbsp;·&nbsp; {t('landing.hours_inline')}
           </div>
         </div>
-      </section>
 
-      {/* ===================== Three pillars ===================== */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FeatureCard image="/hookahsmoke.jpg" emoji="💨" tall contain
-            title={t('landing.feature1_title')} body={t('landing.feature1_body')} />
-          <FeatureCard image="/lounge worth lingering in.jpg" emoji="🫖" tall
-            title={t('landing.feature2_title')} body={t('landing.feature2_body')} />
-          <FeatureCard image={IMAGES.coffee} emoji="☕" tall
-            title={t('landing.feature3_title')} body={t('landing.feature3_body')} />
+        {/* Scroll indicator */}
+        <div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-fade-in"
+          style={{ animationDelay: '1.1s' }}
+          aria-hidden
+        >
+          <span className="text-stone-600 text-[10px] uppercase tracking-widest">Scroll</span>
+          <div style={{
+            width: 1, height: 40,
+            background: 'linear-gradient(to bottom, rgba(201,162,39,0.6), transparent)',
+            animation: 'floatY 1.8s ease-in-out infinite',
+          }} />
         </div>
       </section>
 
-      {/* ===================== Things to do ===================== */}
+      {/* ═══════════════════════ STATS STRIP ═══════════════════════ */}
+      <section className="border-y border-stone-800/60 bg-stone-950/80 backdrop-blur">
+        <div className="max-w-4xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <StatItem value="4.1★"     label="Google Rating"   delay={0} />
+          <StatItem value="100+"     label="Flavours"         delay={100} />
+          <StatItem value="2 AM"     label="Close Time"       delay={200} />
+          <StatItem value="Ottawa"   label="Bank Street"      delay={300} />
+        </div>
+      </section>
+
+      {/* ═══════════════════════ THREE PILLARS ═══════════════════════ */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+        <div className="text-center mb-12" data-reveal>
+          <div className="text-amber-400 text-xs uppercase tracking-[0.4em] mb-2">The Experience</div>
+          <h2 className="font-serif text-4xl text-stone-100">{t('landing.feature_title', 'Why You\'ll Stay')}</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FeatureCard image="/hookahsmoke.jpg"               emoji="💨" tall contain delay={0}   title={t('landing.feature1_title')} body={t('landing.feature1_body')} />
+          <FeatureCard image="/lounge worth lingering in.jpg" emoji="🫖" tall         delay={120}  title={t('landing.feature2_title')} body={t('landing.feature2_body')} />
+          <FeatureCard image={IMAGES.coffee}                  emoji="☕" tall         delay={240}  title={t('landing.feature3_title')} body={t('landing.feature3_body')} />
+        </div>
+      </section>
+
+      {/* ═══════════════════════ THINGS TO DO ═══════════════════════ */}
       <section className="bg-stone-900 border-y border-stone-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-          <div className="text-center mb-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+          <div className="text-center mb-12" data-reveal>
             <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.things_label')}</div>
             <h2 className="font-serif text-4xl text-stone-100">{t('landing.things_title')}</h2>
-            <p className="text-stone-400 mt-3 max-w-2xl mx-auto">{t('landing.things_desc')}</p>
+            <p className="text-stone-400 mt-3 max-w-2xl mx-auto text-sm">{t('landing.things_desc')}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <ActivityCard image={IMAGES.cards} emoji="🃏" title={t('landing.act1_title')} body={t('landing.act1_body')} />
-            <ActivityCard image={IMAGES.dice}  emoji="🎲" title={t('landing.act2_title')} body={t('landing.act2_body')} />
-            <ActivityCard image={IMAGES.chess} emoji="♟️" title={t('landing.act3_title')} body={t('landing.act3_body')} />
-            <ActivityCard image={IMAGES.soccer} emoji="⚽" title={t('landing.act4_title')} body={t('landing.act4_body')} />
-            <ActivityCard image="/smokeDj.jpg" emoji="🎧" title={t('landing.act5_title')} body={t('landing.act5_body')} />
-            <ActivityCard image="/patiohookah.jpg" emoji="🌿" title={t('landing.act6_title')} body={t('landing.act6_body')} background="bg-gradient-to-br from-emerald-900/40 to-stone-900" />
+            <ActivityCard image={IMAGES.cards}   emoji="🃏" delay={0}   title={t('landing.act1_title')} body={t('landing.act1_body')} />
+            <ActivityCard image={IMAGES.dice}    emoji="🎲" delay={80}  title={t('landing.act2_title')} body={t('landing.act2_body')} />
+            <ActivityCard image={IMAGES.chess}   emoji="♟️" delay={160} title={t('landing.act3_title')} body={t('landing.act3_body')} />
+            <ActivityCard image={IMAGES.soccer}  emoji="⚽" delay={240} title={t('landing.act4_title')} body={t('landing.act4_body')} />
+            <ActivityCard image="/smokeDj.jpg"   emoji="🎧" delay={320} title={t('landing.act5_title')} body={t('landing.act5_body')} />
+            <ActivityCard image="/patiohookah.jpg" emoji="🌿" delay={400} title={t('landing.act6_title')} body={t('landing.act6_body')} background="bg-gradient-to-br from-emerald-900/40 to-stone-900" />
           </div>
         </div>
       </section>
 
-      {/* ===================== Amenities ===================== */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="text-center mb-10">
+      {/* ═══════════════════════ AMENITIES ═══════════════════════ */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+        <div className="text-center mb-12" data-reveal>
           <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.amenities_label')}</div>
           <h2 className="font-serif text-4xl text-stone-100">{t('landing.amenities_title')}</h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {AMENITIES.map((a) => (
-            <div
-              key={a.title}
-              className="bg-stone-900 border border-stone-800 hover:border-amber-500/40 rounded-2xl p-5 transition-colors group"
-            >
-              <div className="text-3xl mb-3 group-hover:scale-110 transition-transform inline-block">{a.icon}</div>
-              <h3 className="font-semibold text-stone-100 mb-1.5 text-sm">{a.title}</h3>
-              <p className="text-stone-500 text-xs leading-relaxed">{a.desc}</p>
-            </div>
+          {AMENITIES.map((a, i) => (
+            <AmenityCard key={a.title} icon={a.icon} title={a.title} desc={a.desc} delay={i * 60} />
           ))}
         </div>
       </section>
 
-      {/* ===================== Reviews ===================== */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="text-center mb-10">
-          <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.reviews_label')}</div>
-          <div className="font-serif text-3xl text-stone-100">
-            4.1 ★ &nbsp;<span className="text-stone-500 text-base">{t('landing.reviews_rating')}</span>
+      {/* ═══════════════════════ REVIEWS ═══════════════════════ */}
+      <section className="bg-stone-900/50 border-y border-stone-800">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+          <div className="text-center mb-12" data-reveal>
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] mb-2">{t('landing.reviews_label')}</div>
+            <div className="font-serif text-3xl text-stone-100">
+              4.1 <span className="text-amber-400">★</span>&nbsp;
+              <span className="text-stone-500 text-base">{t('landing.reviews_rating')}</span>
+            </div>
           </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <Review text={t('landing.review1_text')} author={t('landing.review1_author')} />
-          <Review text={t('landing.review2_text')} author={t('landing.review2_author')} />
-          <Review text={t('landing.review3_text')} author={t('landing.review3_author')} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Review text={t('landing.review1_text')} author={t('landing.review1_author')} delay={0} />
+            <Review text={t('landing.review2_text')} author={t('landing.review2_author')} delay={120} />
+            <Review text={t('landing.review3_text')} author={t('landing.review3_author')} delay={240} />
+          </div>
         </div>
       </section>
 
-      {/* Quote */}
-      <section style={{maxWidth:'48rem',margin:'0 auto',padding:'4rem 1rem',textAlign:'center'}}>
-        <blockquote style={{fontFamily:'serif',fontSize:'clamp(1.25rem,3vw,1.875rem)',color:'#e5e7eb',lineHeight:1.6}}>
-          {'”'}{t('landing.quote')}{'”'}
+      {/* ═══════════════════════ QUOTE ═══════════════════════ */}
+      <section className="max-w-3xl mx-auto px-4 py-24 text-center" data-reveal>
+        <div className="text-amber-500/30 font-serif text-8xl leading-none select-none mb-2" aria-hidden>"</div>
+        <blockquote className="font-serif text-2xl sm:text-3xl text-stone-200 leading-relaxed -mt-6">
+          {t('landing.quote')}
         </blockquote>
-        <div style={{color:'#c9a227',fontSize:'0.75rem',letterSpacing:'0.3em',textTransform:'uppercase',marginTop:'1rem'}}>
+        <div className="text-amber-400 text-xs uppercase tracking-[0.4em] mt-6">
           {t('landing.house_rule')}
         </div>
+        {/* Decorative amber line */}
+        <div className="mt-6 mx-auto h-px w-24" style={{
+          background: 'linear-gradient(to right, transparent, rgba(201,162,39,0.6), transparent)'
+        }} />
       </section>
 
-      {/* ===================== CTA strip ===================== */}
-      <section className="bg-stone-900 border-t border-b border-stone-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* ═══════════════════════ CTA STRIP ═══════════════════════ */}
+      <section
+        className="relative overflow-hidden border-t border-b border-stone-800"
+        style={{ background: 'linear-gradient(135deg, #0c0a09 0%, #1a1208 50%, #0c0a09 100%)' }}
+      >
+        {/* Ambient glow */}
+        <div aria-hidden className="absolute inset-0 opacity-20"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(201,162,39,0.3) 0%, transparent 70%)' }} />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 flex flex-col sm:flex-row items-center justify-between gap-6" data-reveal>
           <div>
-            <div className="font-serif text-2xl text-amber-400">{t('landing.cta_title')}</div>
-            <div className="text-stone-400 text-sm mt-1">{t('landing.cta_desc')}</div>
+            <div className="font-serif text-3xl text-amber-400">{t('landing.cta_title')}</div>
+            <div className="text-stone-400 text-sm mt-2">{t('landing.cta_desc')}</div>
           </div>
-          <Link to="/order" className="px-6 py-3 rounded-full bg-amber-500 text-stone-900 font-semibold hover:bg-amber-400 transition-colors">
+          <Link
+            to="/order"
+            className="btn-shine px-8 py-4 rounded-full bg-amber-500 text-stone-900 font-semibold text-lg hover:bg-amber-400 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/30 animate-glow-pulse"
+          >
             {t('landing.order_now')}
           </Link>
         </div>
       </section>
     </div>
-  );
-}
-
-function FeatureCard({ image, emoji, title, body, tall = false, contain = false }) {
-  return (
-    <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden hover:border-amber-500/40 transition-colors">
-      {image && (
-        <div className={`${tall ? 'h-72' : 'h-40'} bg-black overflow-hidden flex items-center justify-center`}>
-          <img
-            src={image}
-            alt={title}
-            loading="lazy"
-            className="w-full h-full transition-transform duration-700 hover:scale-105"
-            style={{ objectFit: contain ? 'contain' : 'cover', objectPosition: 'center' }}
-          />
-        </div>
-      )}
-      <div className="p-6">
-        <div className="text-3xl mb-3">{emoji}</div>
-        <h3 className="font-serif text-xl text-amber-400 mb-2">{title}</h3>
-        <p className="text-stone-400 text-sm leading-relaxed">{body}</p>
-      </div>
-    </div>
-  );
-}
-
-function ActivityCard({ image, emoji, title, body, background }) {
-  return (
-    <div className={`relative rounded-2xl overflow-hidden border border-stone-800 hover:border-amber-500/40 transition-colors group ${background || 'bg-stone-950'}`}>
-      {image && (
-        <>
-          <div
-            className="h-44 bg-cover bg-center bg-stone-800 group-hover:scale-105 transition-transform duration-700"
-            style={{ backgroundImage: `url('${image}')` }}
-          />
-          <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-t from-stone-950/90 to-transparent" />
-        </>
-      )}
-      <div className={`${image ? '-mt-12' : 'pt-8'} relative p-5`}>
-        <div className="text-3xl mb-2">{emoji}</div>
-        <h3 className="font-serif text-xl text-amber-400 mb-1">{title}</h3>
-        <p className="text-stone-400 text-sm leading-relaxed">{body}</p>
-      </div>
-    </div>
-  );
-}
-
-function Review({ text, author }) {
-  return (
-    <figure className="bg-stone-950 border border-stone-800 rounded-2xl p-5">
-      <blockquote className="text-stone-300 leading-relaxed">“{text}”</blockquote>
-      <figcaption className="text-xs text-stone-500 mt-3">— {author}</figcaption>
-    </figure>
   );
 }

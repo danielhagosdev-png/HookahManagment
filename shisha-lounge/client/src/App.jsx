@@ -58,6 +58,7 @@ const AdminWashrooms      = lazy(() => import('./pages/admin/Washrooms.jsx'));
 const AdminCleaning       = lazy(() => import('./pages/admin/CleaningZones.jsx'));
 const AdminInventoryAdmin = lazy(() => import('./pages/InventoryAdmin.jsx'));
 const NotificationSettings = lazy(() => import('./pages/admin/NotificationSettings.jsx'));
+const AdminQuickGuide     = lazy(() => import('./pages/admin/QuickGuidePage.jsx'));
 
 // ── Suspense fallback ─────────────────────────────────────────────────────
 function PageSpinner() {
@@ -180,6 +181,7 @@ export default function App() {
           <Route path="feedback" element={<AdminFeedback />} />
           <Route path="loyalty"        element={<AdminLoyalty />} />
           <Route path="daily-summary"  element={<AdminDailySummary />} />
+          <Route path="quick-guide"   element={<AdminQuickGuide />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/welcome" replace />} />

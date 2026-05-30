@@ -336,43 +336,43 @@ sessionsRouter.put('/:id/payment', localOnly, async (req, res, next) => {
 
     // ── Award loyalty points (tiered brackets) ───────────────────────────────
     // Non-fatal: points are a bonus; we never roll back a successful payment.
+    // Awaited so the response reflects the actual points earned this session.
     let earnedPoints = 0;
-    (async () => {
-      try {
-        const { rows: orderLookup } = await query(
-          `SELECT customer_id FROM orders WHERE id = $1`, [id],
-        );
-        const customerId = orderLookup[0]?.customer_id;
-        if (!customerId) return;
-
-        earnedPoints = await calculatePoints(finalTotalCents);
-        if (earnedPoints <= 0) return;
-
-        await query(
-          `UPDATE customers
-              SET loyalty_points    = loyalty_points + $1,
-                  total_spent_cents = total_spent_cents + $2
-            WHERE id = $3`,
-          [earnedPoints, finalTotalCents, customerId],
-        );
-        await query(
-          `INSERT INTO loyalty_transactions
-             (customer_id, order_id, points_change, amount_spent_cents, description)
-           VALUES ($1, $2, $3, $4, 'Points earned on session #' || $2)`,
-          [customerId, id, earnedPoints, finalTotalCents],
-        );
-      } catch (loyaltyErr) {
-        // eslint-disable-next-line no-console
-        console.error('[loyalty] Failed to award points for order', id, loyaltyErr.message);
+    try {
+      const { rows: orderLookup } = await query(
+        `SELECT customer_id FROM orders WHERE id = $1`, [id],
+      );
+      const customerId = orderLookup[0]?.customer_id;
+      if (customerId) {
+        const pts = await calculatePoints(finalTotalCents);
+        if (pts > 0) {
+          await query(
+            `UPDATE customers
+                SET loyalty_points    = loyalty_points + $1,
+                    total_spent_cents = total_spent_cents + $2
+              WHERE id = $3`,
+            [pts, finalTotalCents, customerId],
+          );
+          await query(
+            `INSERT INTO loyalty_transactions
+               (customer_id, order_id, points_change, amount_spent_cents, description)
+             VALUES ($1, $2, $3, $4, 'Points earned on session #' || $2)`,
+            [customerId, id, pts, finalTotalCents],
+          );
+          earnedPoints = pts;
+        }
       }
-    })();
+    } catch (loyaltyErr) {
+      // eslint-disable-next-line no-console
+      console.error('[loyalty] Failed to award points for order', id, loyaltyErr.message);
+    }
 
     res.json({
       ...rows[0],
-      hst_rate:      hstRate,
-      tip_cents:     tipCents,
+      hst_rate:       hstRate,
+      tip_cents:      tipCents,
       tip_percentage: tipPercentage,
-      earned_points: earnedPoints,
+      earned_points:  earnedPoints,
     });
     await logAudit(query, { employeeId: req.user.id, action: 'SESSION_PAYMENT', tableName: 'orders', recordId: id, newValues: { payment_method: body.payment_method || 'void', tip_cents: tipCents } });
   } catch (err) { next(err); }

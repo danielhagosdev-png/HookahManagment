@@ -2,6 +2,7 @@
 // Reads `points_brackets` from lounge_settings; falls back to defaults.
 
 const { query } = require('../db');
+const cache = require('./cache');
 
 const DEFAULT_BRACKETS = [
   { min: 0,   max: 19.99, points: 0 },
@@ -13,13 +14,20 @@ const DEFAULT_BRACKETS = [
 ];
 
 async function getBrackets() {
+  const CACHE_KEY = 'loyalty_brackets';
+  const cached = cache.get(CACHE_KEY);
+  if (cached) return cached;
+
   try {
     const { rows } = await query(
       `SELECT value FROM lounge_settings WHERE key = 'points_brackets' LIMIT 1`,
     );
     if (rows.length && rows[0].value) {
       const parsed = JSON.parse(rows[0].value);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        cache.set(CACHE_KEY, parsed, 300); // cache for 5 minutes
+        return parsed;
+      }
     }
   } catch { /* fall through */ }
   return DEFAULT_BRACKETS;

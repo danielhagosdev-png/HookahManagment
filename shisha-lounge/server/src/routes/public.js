@@ -199,8 +199,10 @@ router.post('/orders/:tableId/items', async (req, res, next) => {
     if (!Number.isInteger(tableId) || tableId <= 0) throw httpError(400, 'Invalid table id');
     const body = OrderSchema.parse(req.body);
 
-    // ── Resolve customer identity before the transaction ─────────────────────
-    let resolvedCustomer = null; // { id, name, is_new }
+    // ── Resolve customer login BEFORE the transaction (read-only bcrypt check) ──
+    // Registration is intentionally deferred into the transaction so an orphaned
+    // customer row is never created if the order itself fails.
+    let preResolvedCustomer = null; // set only for customer_login path
 
     if (body.customer_login) {
       const { phone, pin } = body.customer_login;
@@ -210,24 +212,13 @@ router.post('/orders/:tableId/items', async (req, res, next) => {
       if (custRows.length === 0) throw httpError(401, 'No account found for that phone number.');
       const match = await bcrypt.compare(pin, custRows[0].pin_hash);
       if (!match) throw httpError(401, 'Incorrect PIN.');
-      resolvedCustomer = { id: custRows[0].id, name: custRows[0].name, is_new: false };
-    } else if (body.customer_register) {
-      const { name, phone, pin, email } = body.customer_register;
-      // If phone already exists, treat as sign-in attempt without PIN check — tell them to use sign-in.
-      const { rows: existing } = await query(
-        `SELECT id FROM customers WHERE phone = $1 LIMIT 1`, [phone],
-      );
-      if (existing.length > 0) {
-        throw httpError(409, 'An account with this phone already exists. Please use Sign In instead.');
-      }
-      const pinHash = await bcrypt.hash(pin, 10);
-      const { rows: created } = await query(
-        `INSERT INTO customers (name, phone, email, pin_hash)
-         VALUES ($1, $2, $3, $4)
-         RETURNING id, name`,
-        [name, phone, email ?? null, pinHash],
-      );
-      resolvedCustomer = { id: created[0].id, name: created[0].name, is_new: true };
+      preResolvedCustomer = { id: custRows[0].id, name: custRows[0].name, is_new: false };
+    }
+
+    // Pre-hash PIN outside the transaction (bcrypt is CPU-bound, not DB-bound).
+    let registerPinHash = null;
+    if (body.customer_register) {
+      registerPinHash = await bcrypt.hash(body.customer_register.pin, 10);
     }
 
     const result = await withTransaction(async (client) => {
@@ -244,6 +235,28 @@ router.post('/orders/:tableId/items', async (req, res, next) => {
         );
       }
       const orderId = orderRows[0].id;
+
+      // ── Resolve customer identity inside the transaction ───────────────────
+      // Registration INSERT happens here so the customer row is rolled back
+      // automatically if anything below (item validation, order insert) fails.
+      let resolvedCustomer = preResolvedCustomer;
+
+      if (body.customer_register && !resolvedCustomer) {
+        const { name, phone, pin: _pin, email } = body.customer_register;
+        const { rows: existing } = await client.query(
+          `SELECT id FROM customers WHERE phone = $1 LIMIT 1`, [phone],
+        );
+        if (existing.length > 0) {
+          throw httpError(409, 'An account with this phone already exists. Please use Sign In instead.');
+        }
+        const { rows: created } = await client.query(
+          `INSERT INTO customers (name, phone, email, pin_hash)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id, name`,
+          [name, phone, email ?? null, registerPinHash],
+        );
+        resolvedCustomer = { id: created[0].id, name: created[0].name, is_new: true };
+      }
 
       // Link the customer to the order if identified.
       if (resolvedCustomer) {
@@ -306,20 +319,20 @@ router.post('/orders/:tableId/items', async (req, res, next) => {
         [orderId],
       );
       const order = { ...o[0], items };
-      return order;
+      return { order, resolvedCustomer };
     });
 
     const io = req.app.get('io');
-    emitOrderUpdated(io, result);
+    emitOrderUpdated(io, result.order);
 
     res.status(201).json({
-      ok:           true,
-      order_id:     result.id,
-      items_added:  body.items.length,
-      message:      'Order received — your server will bring it shortly.',
-      customer_id:  resolvedCustomer?.id   || null,
-      customer_name: resolvedCustomer?.name || null,
-      is_new_account: resolvedCustomer?.is_new || false,
+      ok:             true,
+      order_id:       result.order.id,
+      items_added:    body.items.length,
+      message:        'Order received — your server will bring it shortly.',
+      customer_id:    result.resolvedCustomer?.id    || null,
+      customer_name:  result.resolvedCustomer?.name  || null,
+      is_new_account: result.resolvedCustomer?.is_new || false,
     });
   } catch (err) { next(err); }
 });

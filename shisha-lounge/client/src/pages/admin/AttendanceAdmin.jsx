@@ -7,6 +7,45 @@ function fmtTime(iso) {
   if (!iso) return '—';
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
+
+// Role icons — focuses on manager, cleaner, waiter (others get a generic icon)
+function RoleIcon({ role }) {
+  const r = (role || '').toLowerCase();
+  if (r === 'manager' || r === 'admin')        return <span title={role}>👔</span>;
+  if (r === 'cleaner')                          return <span title={role}>🧹</span>;
+  if (r === 'waiter')                           return <span title={role}>🍽️</span>;
+  if (r === 'hookah_master' || r === 'hookah')  return <span title={role}>💨</span>;
+  return <span title={role}>👤</span>;
+}
+
+// Small avatar: photo if available, else initials
+function EmpAvatar({ name, photoUrl }) {
+  if (photoUrl) {
+    return (
+      <img
+        src={photoUrl}
+        alt={name}
+        className="w-7 h-7 rounded-full object-cover border border-slate-600 shrink-0"
+      />
+    );
+  }
+  const ini = (name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+  return (
+    <div
+      className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold border border-slate-600 shrink-0"
+      style={{ background: '#1e1a0e', color: '#c9a227' }}
+    >
+      {ini}
+    </div>
+  );
+}
+
 function fmtDuration(seconds) {
   if (!seconds || seconds < 0) return '—';
   const h = Math.floor(seconds / 3600);
@@ -146,8 +185,18 @@ export default function AttendanceAdmin() {
               <tbody className="divide-y divide-slate-700">
                 {daily.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-700/20 transition-colors">
-                    <Td><span className="font-medium">{row.name}</span></Td>
-                    <Td><span className="capitalize text-slate-400">{row.role?.replace('_',' ')}</span></Td>
+                    <Td>
+                      <div className="flex items-center gap-2">
+                        <EmpAvatar name={row.name} photoUrl={row.photo_url} />
+                        <span className="font-medium">{row.name}</span>
+                      </div>
+                    </Td>
+                    <Td>
+                      <div className="flex items-center gap-1.5">
+                        <RoleIcon role={row.role} />
+                        <span className="capitalize text-slate-400">{row.role?.replace('_',' ')}</span>
+                      </div>
+                    </Td>
                     <Td>{fmtTime(row.clock_in)}</Td>
                     <Td>
                       {row.clock_out

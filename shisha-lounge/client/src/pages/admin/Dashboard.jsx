@@ -1,6 +1,6 @@
 // Admin dashboard — summary cards + revenue chart + payment breakdown.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { api } from '../../api/client';
@@ -38,12 +38,17 @@ function fmtDay(d) {
 }
 
 const METHOD_META = {
-  cash:   { label: 'Cash',          color: '#2ecc71', icon: '💵' },
-  card:   { label: 'Card',          color: '#3498db', icon: '💳' },
-  loan:   { label: 'On Account',    color: '#e67e22', icon: '📋' },
-  mobile: { label: 'Mobile',        color: '#9b59b6', icon: '📱' },
-  other:  { label: 'Other',         color: '#95a5a6', icon: '🔖' },
+  cash:   { label: 'Cash',       color: '#2ecc71', icon: '💵' },
+  card:   { label: 'Card',       color: '#3498db', icon: '💳' },
+  loan:   { label: 'On Account', color: '#e67e22', icon: '📋' },
+  mobile: { label: 'Mobile',     color: '#9b59b6', icon: '📱' },
+  other:  { label: 'Other',      color: '#95a5a6', icon: '🔖' },
 };
+
+// Shared hover class — zoom + thick gold ring, no layout shift
+const CARD_HOVER =
+  'transition-all duration-200 hover:scale-[1.03] hover:ring-2 hover:ring-amber-500 ' +
+  'hover:shadow-lg hover:shadow-amber-500/20 cursor-pointer select-none';
 
 export default function Dashboard() {
   const [data,          setData]          = useState(null);
@@ -54,12 +59,18 @@ export default function Dashboard() {
   const [activeStaff,   setActiveStaff]   = useState([]);
   const [team,          setTeam]          = useState([]);
   const [error,         setError]         = useState(null);
-  const [refreshing,      setRefreshing]      = useState(false);
-  const [soundOn,         setSoundOn]         = useState(isSoundEnabled());
-  const [eodModal,        setEodModal]         = useState(false);
-  const [eodRunning,      setEodRunning]       = useState(false);
-  const [eodResult,       setEodResult]        = useState(null);
-  const navigate = useNavigate();
+  const [refreshing,    setRefreshing]    = useState(false);
+  const [soundOn,       setSoundOn]       = useState(isSoundEnabled());
+  const [eodModal,      setEodModal]      = useState(false);
+  const [eodRunning,    setEodRunning]    = useState(false);
+  const [eodResult,     setEodResult]     = useState(null);
+  // OUR TEAM visibility + filter
+  const [showTeam,   setShowTeam]   = useState(false);
+  const [teamFilter, setTeamFilter] = useState('all'); // 'all' | 'on_shift'
+
+  const teamRef    = useRef(null);
+  const revenueRef = useRef(null);
+  const navigate   = useNavigate();
 
   const load = () => {
     setRefreshing(true);
@@ -130,6 +141,16 @@ export default function Dashboard() {
     setSoundEnabled(next);
   };
 
+  // Scroll helpers
+  const scrollToRevenue = () =>
+    revenueRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const showOnShiftTeam = () => {
+    setShowTeam(true);
+    setTeamFilter('on_shift');
+    setTimeout(() => teamRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  };
+
   if (error) return <Notice tone="error">{error}</Notice>;
   if (!data) return <SkeletonDashboard />;
 
@@ -141,6 +162,10 @@ export default function Dashboard() {
   const methods  = (revenue?.by_method || []).filter((m) => m.total > 0);
   const maxTotal = methods.length ? Math.max(...methods.map((m) => m.total), 1) : 1;
 
+  const displayedTeam = teamFilter === 'on_shift'
+    ? team.filter((e) => e.is_clocked_in)
+    : team;
+
   return (
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-4 flex-wrap">
@@ -149,7 +174,6 @@ export default function Dashboard() {
           <p className="text-slate-400 text-sm">A snapshot of operations, money, and people.</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Sound toggle */}
           <button
             onClick={toggleSound}
             title={soundOn ? 'Mute sounds' : 'Unmute sounds'}
@@ -157,7 +181,6 @@ export default function Dashboard() {
           >
             {soundOn ? '🔊' : '🔇'}
           </button>
-          {/* Refresh */}
           <button
             onClick={load}
             disabled={refreshing}
@@ -166,7 +189,6 @@ export default function Dashboard() {
             <span className={refreshing ? 'animate-spin' : ''}>↻</span>
             {refreshing ? 'Refreshing…' : 'Refresh'}
           </button>
-          {/* End of Day */}
           <button
             onClick={() => setEodModal(true)}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-900/60 hover:bg-rose-800/80 border border-rose-700/50 text-rose-300 text-sm font-semibold transition-colors"
@@ -181,9 +203,7 @@ export default function Dashboard() {
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
             <div className="text-xl font-bold text-rose-400">🌙 End of Day</div>
-            <p className="text-slate-300 text-sm leading-relaxed">
-              This will:
-            </p>
+            <p className="text-slate-300 text-sm leading-relaxed">This will:</p>
             <ul className="text-slate-400 text-sm space-y-1 list-disc list-inside">
               <li>Close all open sessions and calculate totals</li>
               <li>Mark all occupied tables as needs cleaning</li>
@@ -211,8 +231,8 @@ export default function Dashboard() {
             <div className="text-xl font-bold text-emerald-400">✓ End of Day Complete</div>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { label: 'Sessions Closed', val: eodResult.sessions_closed },
-                { label: 'Tables Marked',   val: eodResult.tables_marked },
+                { label: 'Sessions Closed',   val: eodResult.sessions_closed },
+                { label: 'Tables Marked',     val: eodResult.tables_marked },
                 { label: 'Staff Clocked Out', val: eodResult.employees_clocked_out },
               ].map(({ label, val }) => (
                 <div key={label} className="bg-slate-900 rounded-lg p-3 text-center">
@@ -241,20 +261,61 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Summary stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-        <Link to="/admin/employees"><Stat label="Employees" value={data.employees} icon="👥" /></Link>
-        <Stat label="On shift now"     value={data.attendance_today}   icon="🕒" />
-        <Stat label="Low stock"        value={data.low_stock}          icon="📦" tone={data.low_stock > 0 ? 'warn' : ''} />
-        <Stat label="Today's revenue"  value={money(data.revenue_today)} icon="💰" tone="accent" />
-        <Stat label="Today's expenses" value={money(data.expenses_today)} icon="💸" />
+      {/* ── Summary stats — all same size, all interactive ──────────────── */}
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 items-stretch">
+
+        {/* 1. Employees — body → /admin/employees  ·  eye → toggle OUR TEAM */}
+        <EmployeesStat
+          count={data.employees}
+          showTeam={showTeam}
+          onNavigate={() => navigate('/admin/employees')}
+          onToggleTeam={() => setShowTeam((v) => !v)}
+        />
+
+        {/* 2. On Shift Now — click → show on-shift team */}
+        <OnShiftStat
+          value={data.attendance_today}
+          activeStaff={activeStaff}
+          onClick={showOnShiftTeam}
+        />
+
+        {/* 3. Low Stock — click → inventory */}
+        <Stat
+          label="Low stock"
+          value={data.low_stock}
+          icon="📦"
+          tone={data.low_stock > 0 ? 'warn' : ''}
+          onClick={() => navigate('/admin/inventory')}
+        />
+
+        {/* 4. Today's Revenue — click → scroll to revenue section */}
+        <Stat
+          label="Today's revenue"
+          value={money(data.revenue_today)}
+          icon="💰"
+          tone="accent"
+          onClick={scrollToRevenue}
+        />
+
+        {/* 5. Today's Expenses — click → expenses page */}
+        <Stat
+          label="Today's expenses"
+          value={money(data.expenses_today)}
+          icon="💸"
+          onClick={() => navigate('/admin/expenses')}
+        />
+
+        {/* 6. New Customers — click → customers page */}
         {newCust && (
-          <div className="rounded-xl border p-4 bg-slate-800 border-slate-700 col-span-1">
+          <div
+            onClick={() => navigate('/admin/customers')}
+            className={`rounded-xl border p-4 bg-slate-800 border-slate-700 col-span-1 flex flex-col justify-between ${CARD_HOVER}`}
+          >
             <div className="flex items-center justify-between">
               <div className="text-xs uppercase tracking-widest text-slate-400">New Customers</div>
               <div className="text-xl opacity-80">⭐</div>
             </div>
-            <div className="text-xl font-semibold mt-1 text-amber-300">
+            <div className="text-2xl font-semibold mt-1 text-amber-300">
               {newCust.today} <span className="text-xs text-slate-500 font-normal">today</span>
             </div>
             <div className="text-xs text-slate-400 mt-0.5">
@@ -264,29 +325,58 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Our Team grid */}
-      {team.length > 0 && (
-        <div className="bg-slate-800 border border-slate-700 rounded-xl px-5 py-5">
-          <div className="flex items-center justify-between mb-4">
+      {/* ── Our Team grid (shown via eye button or On Shift click) ────────── */}
+      {team.length > 0 && showTeam && (
+        <div ref={teamRef} className="bg-slate-800 border border-slate-700 rounded-xl px-5 py-5">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <div>
               <div className="text-xs uppercase tracking-widest text-slate-400">Our Team</div>
               <div className="text-sm text-slate-300 mt-0.5">
-                <span className="text-emerald-400 font-semibold">{team.filter((e) => e.is_clocked_in).length}</span>
+                <span className="text-emerald-400 font-semibold">
+                  {team.filter((e) => e.is_clocked_in).length}
+                </span>
                 <span className="text-slate-500"> on shift · </span>
                 <span className="text-slate-300 font-semibold">{team.length}</span>
                 <span className="text-slate-500"> total</span>
               </div>
             </div>
-            <Link to="/admin/employees"
-              className="text-xs text-amber-400 hover:text-amber-300 border border-amber-500/30 hover:border-amber-500/60 px-3 py-1.5 rounded-lg transition-colors">
-              View all →
-            </Link>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={() => setTeamFilter('all')}
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                  teamFilter === 'all'
+                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                    : 'bg-slate-700/40 border-slate-600/40 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                All ({team.length})
+              </button>
+              <button
+                onClick={() => setTeamFilter('on_shift')}
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                  teamFilter === 'on_shift'
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                    : 'bg-slate-700/40 border-slate-600/40 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                🟢 On Shift ({team.filter((e) => e.is_clocked_in).length})
+              </button>
+              <Link to="/admin/employees"
+                className="text-xs text-amber-400 hover:text-amber-300 border border-amber-500/30 hover:border-amber-500/60 px-3 py-1.5 rounded-lg transition-colors">
+                View all →
+              </Link>
+            </div>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {team.map((emp) => (
-              <TeamCard key={emp.id} emp={emp} />
-            ))}
-          </div>
+
+          {displayedTeam.length === 0 ? (
+            <div className="text-sm text-slate-500 py-2">No one is on shift right now.</div>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+              {displayedTeam.map((emp) => (
+                <TeamCard key={emp.id} emp={emp} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -321,9 +411,8 @@ export default function Dashboard() {
         </section>
       )}
 
-      {/* Revenue chart + payment breakdown side by side */}
-      <div className="grid lg:grid-cols-3 gap-4">
-        {/* 7-day bar chart */}
+      {/* Revenue chart + payment breakdown — scrolled to by "Today's revenue" */}
+      <div ref={revenueRef} className="grid lg:grid-cols-3 gap-4">
         <section className="lg:col-span-2 bg-slate-800 border border-slate-700 rounded-xl p-4">
           <h2 className="text-sm uppercase tracking-widest text-slate-400 mb-3">Revenue · last 7 days</h2>
           <div style={{ width: '100%', height: 220 }}>
@@ -343,7 +432,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* Payment breakdown */}
         <section className="bg-slate-800 border border-slate-700 rounded-xl p-4">
           <h2 className="text-sm uppercase tracking-widest text-slate-400 mb-1">Today's Payments</h2>
           <div className="text-2xl font-bold text-amber-400 mb-4">
@@ -352,7 +440,6 @@ export default function Dashboard() {
               {revenue?.order_count || 0} orders
             </span>
           </div>
-
           {methods.length === 0 ? (
             <p className="text-sm text-slate-500">No transactions today.</p>
           ) : (
@@ -391,8 +478,6 @@ export default function Dashboard() {
               })}
             </div>
           )}
-
-          {/* Loan/On Account callout */}
           {methods.find((m) => m.payment_method === 'loan') && (
             <div className="mt-4 bg-orange-500/10 border border-orange-500/30 rounded-lg px-3 py-2">
               <div className="text-xs text-orange-300 font-semibold mb-0.5">📋 On Account</div>
@@ -491,6 +576,90 @@ export default function Dashboard() {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
+/**
+ * Employees stat card.
+ * • Clicking the top area (count + label) navigates to /admin/employees.
+ * • The eye button below the number toggles the OUR TEAM section.
+ */
+function EmployeesStat({ count, showTeam, onNavigate, onToggleTeam }) {
+  return (
+    <div className="rounded-xl border p-4 bg-slate-800 border-slate-700 flex flex-col justify-between transition-all duration-200 hover:scale-[1.03] hover:ring-2 hover:ring-amber-500 hover:shadow-lg hover:shadow-amber-500/20">
+      {/* Top — clickable, navigates to employees */}
+      <div onClick={onNavigate} className="cursor-pointer">
+        <div className="flex items-center justify-between">
+          <div className="text-xs uppercase tracking-widest text-slate-400">Employees</div>
+          <div className="text-xl opacity-80">👥</div>
+        </div>
+        <div className="text-2xl font-semibold mt-1">{count}</div>
+      </div>
+
+      {/* Eye button — toggles OUR TEAM visibility */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleTeam(); }}
+        className="mt-2 flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-400 transition-colors w-fit"
+        title={showTeam ? 'Hide team' : 'See the workers'}
+      >
+        <span className="text-base leading-none">{showTeam ? '🙈' : '👁️'}</span>
+        <span>{showTeam ? 'Hide workers' : 'See the workers'}</span>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * On Shift Now stat card.
+ * Shows mini profile pictures of currently-clocked-in staff below the number.
+ * Clicking scrolls to OUR TEAM filtered to on-shift.
+ */
+function OnShiftStat({ value, activeStaff, onClick }) {
+  return (
+    <div
+      onClick={onClick}
+      className={`rounded-xl border p-4 bg-slate-800 border-slate-700 flex flex-col justify-between ${CARD_HOVER}`}
+    >
+      <div className="flex items-center justify-between">
+        <div className="text-xs uppercase tracking-widest text-slate-400">On shift now</div>
+        <div className="text-xl opacity-80">🕒</div>
+      </div>
+      <div className="text-2xl font-semibold mt-1">{value}</div>
+
+      {/* Mini on-shift avatars with green active dot */}
+      {activeStaff.length > 0 && (
+        <div className="mt-2 flex items-center gap-1 flex-wrap">
+          {activeStaff.slice(0, 5).map((s) => {
+            const ini = s.name
+              ? s.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+              : '?';
+            return (
+              <div key={s.id} className="relative shrink-0" title={s.name}>
+                {s.photo_url ? (
+                  <img
+                    src={s.photo_url}
+                    alt={s.name}
+                    className="w-6 h-6 rounded-full object-cover border border-emerald-500/60"
+                  />
+                ) : (
+                  <div
+                    className="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold border border-emerald-500/60"
+                    style={{ background: '#1e1a0e', color: '#c9a227' }}
+                  >
+                    {ini}
+                  </div>
+                )}
+                {/* Green active dot */}
+                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-slate-800" />
+              </div>
+            );
+          })}
+          {activeStaff.length > 5 && (
+            <span className="text-[10px] text-slate-500 ml-0.5">+{activeStaff.length - 5}</span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TeamCard({ emp }) {
   const initials = emp.name
     ? emp.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
@@ -503,8 +672,6 @@ function TeamCard({ emp }) {
   return (
     <div className="flex flex-col items-center gap-2 p-3 rounded-xl border border-slate-700 hover:border-amber-500/40 bg-slate-900/50 transition-colors group relative"
       style={{ minWidth: 0 }}>
-
-      {/* Avatar */}
       <div className="relative">
         {emp.photo_url ? (
           <img
@@ -520,7 +687,6 @@ function TeamCard({ emp }) {
             {initials}
           </div>
         )}
-        {/* Status dot */}
         <span
           className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-900"
           style={{ background: emp.is_clocked_in ? '#22c55e' : '#4b5563' }}
@@ -528,7 +694,6 @@ function TeamCard({ emp }) {
         />
       </div>
 
-      {/* Name */}
       <div className="text-center" style={{ minWidth: 0, width: '100%' }}>
         <div className="text-xs font-medium text-slate-200 truncate leading-tight">
           {emp.name.split(' ')[0]}
@@ -538,7 +703,6 @@ function TeamCard({ emp }) {
         </div>
       </div>
 
-      {/* Tooltip */}
       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-20 pointer-events-none">
         <div className="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs whitespace-nowrap shadow-xl">
           <div className="font-semibold text-slate-100">{emp.name}</div>
@@ -554,18 +718,12 @@ function TeamCard({ emp }) {
 }
 
 function StaffAvatar({ staff }) {
-  const initials = staff.name
-    ? staff.name.trim()[0].toUpperCase()
-    : '?';
-
+  const initials = staff.name ? staff.name.trim()[0].toUpperCase() : '?';
   const clockedIn = staff.clocked_in_at
     ? new Date(staff.clocked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : '';
-
   const mins = Math.floor((staff.seconds_on_shift || 0) / 60);
-  const duration = mins >= 60
-    ? `${Math.floor(mins / 60)}h ${mins % 60}m`
-    : `${mins}m`;
+  const duration = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
 
   return (
     <div className="relative group flex flex-col items-center gap-1">
@@ -586,8 +744,6 @@ function StaffAvatar({ staff }) {
       <span className="text-[10px] text-slate-400 max-w-[48px] truncate text-center leading-tight">
         {staff.name.split(' ')[0]}
       </span>
-
-      {/* Tooltip */}
       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-20 pointer-events-none">
         <div className="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs whitespace-nowrap shadow-xl">
           <div className="font-semibold text-slate-100">{staff.name}</div>
@@ -600,18 +756,24 @@ function StaffAvatar({ staff }) {
   );
 }
 
-function Stat({ label, value, icon, tone }) {
+function Stat({ label, value, icon, tone, onClick, children }) {
   const toneCls =
     tone === 'accent' ? 'bg-amber-500/10 border-amber-500/40 text-amber-300' :
     tone === 'warn'   ? 'bg-rose-500/10  border-rose-500/40  text-rose-300'  :
                         'bg-slate-800 border-slate-700';
   return (
-    <div className={`rounded-xl border p-4 ${toneCls} transition-all hover:ring-2 hover:ring-amber-500/40`}>
-      <div className="flex items-center justify-between">
-        <div className="text-xs uppercase tracking-widest text-slate-400">{label}</div>
-        <div className="text-xl opacity-80">{icon}</div>
+    <div
+      onClick={onClick}
+      className={`rounded-xl border p-4 ${toneCls} flex flex-col justify-between ${CARD_HOVER}`}
+    >
+      <div>
+        <div className="flex items-center justify-between">
+          <div className="text-xs uppercase tracking-widest text-slate-400">{label}</div>
+          <div className="text-xl opacity-80">{icon}</div>
+        </div>
+        <div className="text-2xl font-semibold mt-1">{value}</div>
       </div>
-      <div className="text-2xl font-semibold mt-1">{value}</div>
+      {children && <div className="mt-2">{children}</div>}
     </div>
   );
 }
@@ -622,7 +784,6 @@ function CompCard({ label, today, yesterday, pct, invert }) {
   const good  = invert ? !up : up;
   const color = eq ? 'text-slate-400' : good ? 'text-emerald-400' : 'text-rose-400';
   const arrow = eq ? '→' : up ? '▲' : '▼';
-
   return (
     <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
       <div className="text-xs text-slate-500 uppercase tracking-wider mb-2">{label}</div>
