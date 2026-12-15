@@ -83,23 +83,10 @@ A separate sidebar-driven management dashboard:
 4. **Run the migrations and seed data**
 
    ```bash
-   psql -U postgres -d shisha_lounge -f database/001_schema.sql
-   psql -U postgres -d shisha_lounge -f database/002_seed.sql
-   psql -U postgres -d shisha_lounge -f database/003_extensions.sql
-   psql -U postgres -d shisha_lounge -f database/004_seed_inventory.sql
-   psql -U postgres -d shisha_lounge -f database/005_admin_module.sql
-   psql -U postgres -d shisha_lounge -f database/006_seed_admin.sql
+   psql -U postgres -d shisha_lounge -f database/init.sql
    ```
 
-   `005_admin_module.sql` extends the existing tables (adds email/phone/photo/etc. to `staff`, etc.) and creates new tables (`employee_documents`, `leave_requests`, `suppliers`, `customers`, `reservations`, `expenses`, `shifts`). `006_seed_admin.sql` adds an admin user, a couple of new roles, two suppliers, sample customers, and a sample expense.
-
-   Or, if `psql` is on your PATH and `$DATABASE_URL` is set in your shell:
-
-   ```bash
-   npm run db:reset       # runs 001 + 002
-   psql "$DATABASE_URL" -f database/003_extensions.sql
-   psql "$DATABASE_URL" -f database/004_seed_inventory.sql
-   ```
+   `init.sql` contains the full schema and demo data. The numbered files in `database/` are the same changes as separate migrations, for updating an existing database step by step.
 
    The seed file calls `CREATE EXTENSION IF NOT EXISTS pgcrypto;` — on vanilla local installs it works out of the box. On managed Postgres you may need admin privileges.
 
