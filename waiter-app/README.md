@@ -40,4 +40,4 @@ React Native (Expo) app for shisha lounge staff.
 - Staff must be **clocked in** to open tabs or add items (server enforces this).
 - Clock in from the **Me** tab before starting a shift.
 - Socket.io gives real-time table updates — table cards refresh automatically when another device changes a table status.
-- The app works over the lounge's LAN (192.168.2.x). Server CORS is configured to allow all LAN devices.
+- The app works over the lounge's LAN (192.168.1.x). Server CORS is configured to allow all LAN devices.

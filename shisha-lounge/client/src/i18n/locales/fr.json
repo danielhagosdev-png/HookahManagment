@@ -16,7 +16,7 @@
     "visit_title": "Nous rendre visite", "cash_card": "Espèces et carte acceptées"
   },
   "landing": {
-    "hero_tagline": "Ottawa · Bank St",
+    "hero_tagline": "Ottawa, Ontario",
     "hero_desc": "Une porte discrète vers l'hospitalité d'antan. Installez-vous, choisissez une saveur et laissez la soirée prendre son temps.",
     "browse_menu": "Parcourir le menu",
     "order_table": "Commander à votre table",
@@ -50,7 +50,7 @@
     "am4_title": "DJ & musique live",      "am4_desc": "DJ résident vendredi et samedi soir.",
     "am5_title": "Zone d'étude calme",     "am5_desc": "Atmosphère paisible en journée — apportez votre ordinateur.",
     "am6_title": "Feux de camp extérieurs","am6_desc": "Réunissez-vous autour du feu sous les étoiles.",
-    "am7_title": "Emplacement idéal",      "am7_desc": "Sur Bank Street, à deux pas du centre-ville.",
+    "am7_title": "Emplacement idéal",      "am7_desc": "À deux pas du centre-ville.",
     "am8_title": "Bibliothèque de jeux",   "am8_desc": "Échecs, Ludo, cartes, dés & plus — gratuit.",
     "reviews_label": "Nos clients témoignent",
     "reviews_rating": "sur Google · 600+ avis",
@@ -95,7 +95,7 @@
       {"icon":"🎧","title":"DJ & Musique Live","desc":"DJ résident vendredi et samedi soir."},
       {"icon":"📚","title":"Zone d'Étude Calme","desc":"Atmosphère paisible — apportez votre ordinateur."},
       {"icon":"🔥","title":"Feux de Camp","desc":"Réunissez-vous autour du feu sous les étoiles."},
-      {"icon":"📍","title":"Emplacement Idéal","desc":"Sur Bank Street — à deux pas du centre-ville."},
+      {"icon":"📍","title":"Emplacement Idéal","desc":"À deux pas du centre-ville."},
       {"icon":"🎲","title":"Bibliothèque de Jeux","desc":"Échecs, Ludo, cartes, dés — gratuit."}
     ],
     "reviews": [

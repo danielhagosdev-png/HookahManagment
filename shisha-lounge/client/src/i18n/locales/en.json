@@ -16,7 +16,7 @@
     "visit_title": "Visit us", "cash_card": "Cash & card accepted"
   },
   "landing": {
-    "hero_tagline": "Ottawa · Bank St",
+    "hero_tagline": "Ottawa, Ontario",
     "hero_desc": "A quiet door into old-world hospitality. Pull up a chair, pick a flavor, and let the evening take its time.",
     "browse_menu": "Browse the menu",
     "order_table": "Order at your table",
@@ -50,7 +50,7 @@
     "am4_title": "DJ & Live Music",    "am4_desc": "Resident DJ spins Friday & Saturday evenings.",
     "am5_title": "Quiet Study Zone",   "am5_desc": "Peaceful daytime atmosphere — bring your laptop.",
     "am6_title": "Outdoor Fire Pits",  "am6_desc": "Gather around the fire under the stars all summer.",
-    "am7_title": "Prime Location",     "am7_desc": "Right on Bank Street, steps from downtown Ottawa.",
+    "am7_title": "Prime Location",     "am7_desc": "Easy to reach, steps from downtown Ottawa.",
     "am8_title": "Board Games Library","am8_desc": "Chess, Ludo, cards, dice & more — free to play.",
     "reviews_label": "From our guests",
     "reviews_rating": "on Google · 600+ reviews",
@@ -81,7 +81,7 @@
     "games_desc": "Whether you came alone or with a crew — we have a game for every vibe. All free to play, just ask your waiter.",
     "games_more": "+ Backgammon, Dominoes, Jenga, UNO and more in our library. Just ask!",
     "patio_title": "The Patio — Fire, Fresh Air & Shisha",
-    "patio_desc": "Open all summer. Gather around the fire pits, enjoy your hookah under the stars. Ottawa's best patio on Bank Street.",
+    "patio_desc": "Open all summer. Gather around the fire pits, enjoy your hookah under the stars. Ottawa's best patio.",
     "patio_reserve": "Reserve a Patio Seat", "patio_seasonal": "Open Seasonally · First Come, First Served",
     "amenities_label": "Everything you need", "amenities_title": "Why Bab el Hara?",
     "reviews_label": "From our guests", "reviews_rating": "on Google · 600+ reviews",
@@ -98,7 +98,7 @@
       {"icon":"🎧","title":"DJ & Live Music","desc":"Resident DJ spins Friday & Saturday evenings."},
       {"icon":"📚","title":"Quiet Study Zone","desc":"Peaceful daytime atmosphere — bring your laptop."},
       {"icon":"🔥","title":"Outdoor Fire Pits","desc":"Gather around the fire under the stars all summer."},
-      {"icon":"📍","title":"Prime Location","desc":"Right on Bank Street — steps from downtown Ottawa."},
+      {"icon":"📍","title":"Prime Location","desc":"Easy to reach — steps from downtown Ottawa."},
       {"icon":"🎲","title":"Board Games Library","desc":"Chess, Ludo, cards, dice & more — free to play."}
     ],
     "reviews": [

@@ -1,6 +1,6 @@
 # Bab el Hara — Hookah Lounge POS
 
-A fullstack point-of-sale + customer-facing site for **Bab el Hara**, a hookah lounge in Ottawa (123 Example St). Built as a single Vite/Express/Postgres app:
+A fullstack point-of-sale + customer-facing site for **Bab el Hara**, a hookah lounge in Ottawa. Built as a single Vite/Express/Postgres app:
 
 - A **guest-facing site** at `/` where customers browse the menu and self-order from their table — orders flow live into the staff workflow.
 - A **staff app** at `/staff/*` with PIN login, table & order management, prep board, attendance, reports, inventory, and admin tools — every change pushed over WebSockets to every connected device.

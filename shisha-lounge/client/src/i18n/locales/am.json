@@ -51,7 +51,7 @@
       { "icon": "🎧", "title": "DJ", "desc": "አርብ እና ቅዳሜ ምሽት DJ አለ።" },
       { "icon": "📚", "title": "ጸጥ ማጥኛ", "desc": "ቀን ጸጥ ያለ ሁኔታ — ላፕቶፕ አምጡ።" },
       { "icon": "🔥", "title": "የውጭ እሳት", "desc": "ኮከቦች ስር ዙሪያ ይሰበሰቡ።" },
-      { "icon": "📍", "title": "ዋና ቦታ", "desc": "Bank Street ላይ — ከሰፈሩ ቅርብ።" },
+      { "icon": "📍", "title": "ዋና ቦታ", "desc": "ከሰፈሩ ቅርብ።" },
       { "icon": "🎲", "title": "ጨዋታ ቤተ-መጻሕፍት", "desc": "ቼዝ፣ ሉዶ፣ ካርድ — ነፃ።" }
     ],
     "reviews": [
@@ -68,7 +68,7 @@
   },
   "common": { "loading": "በመጫን…", "error": "ስህተት ተፈጥሯል", "retry": "ደግም ሞክር", "close": "ዝጋ", "save": "አስቀምጥ", "cancel": "ሰርዝ" },
   "landing": {
-    "hero_tagline": "ኦታዋ · ባንክ ሴንት",
+    "hero_tagline": "ኦታዋ",
     "hero_desc": "ወደ ድሮ ዓለም ደጅ ተቀምጡ፣ ጣዕም ይምረጡ፣ ምሽቱን ይደሰቱ።",
     "browse_menu": "ምናሌ ያስሱ", "order_table": "በጠረጴዛዎ ይዘዙ",
     "hours_inline": "ዕለት ዕለት ከ12 ቀን – 2 ምሽት",
@@ -90,7 +90,7 @@
     "am4_title": "DJ", "am4_desc": "አርብ እና ቅዳሜ ምሽት DJ አለ።",
     "am5_title": "ጸጥ ማጥኛ", "am5_desc": "ቀን ጸጥ — ላፕቶፕ አምጡ።",
     "am6_title": "የውጭ እሳት", "am6_desc": "ኮከቦች ስር ዙሪያ ይሰበሰቡ።",
-    "am7_title": "ዋና ቦታ", "am7_desc": "Bank Street ላይ — ቅርብ።",
+    "am7_title": "ዋና ቦታ", "am7_desc": "ከሰፈሩ ቅርብ።",
     "am8_title": "ጨዋታ ቤተ-መጻሕፍት", "am8_desc": "ቼዝ፣ ሉዶ፣ ካርድ — ነፃ።",
     "reviews_label": "ከእንግዶቻችን", "reviews_rating": "Google ላይ · 600+ ግምገማ",
     "review1_text": "ጣም ወዳጃዊ ሰራተኞች። የኦታዋ ምርጥ ሳሎን።", "review1_author": "Hans G.",

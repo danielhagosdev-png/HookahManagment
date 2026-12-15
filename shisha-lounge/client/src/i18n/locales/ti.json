@@ -51,7 +51,7 @@
       { "icon": "🎧", "title": "DJ", "desc": "ዓርቢ ምስ ቀዳምቲ ምሸት DJ ኣሎ።" },
       { "icon": "📚", "title": "ጸጥ ቦታ ምጽናዕ", "desc": "ቀን ጸጥ — ላፕቶፕ ኣምጽእ።" },
       { "icon": "🔥", "title": "ናይ ወጻኢ ሓዊ", "desc": "ኮከቦች ትሕቲ ብሓዊ ዙሪያ ኮፍ ኢሉ።" },
-      { "icon": "📍", "title": "ቀዳማይ ቦታ", "desc": "Bank Street ኣብ — ካብ ከተማ ቀሪቡ።" },
+      { "icon": "📍", "title": "ቀዳማይ ቦታ", "desc": "ካብ ከተማ ቀሪቡ።" },
       { "icon": "🎲", "title": "ቤተ-መጻሕፍቲ ጸወታ", "desc": "ቼዝ፡ ሉዶ፡ ካርድ — ናጻ።" }
     ],
     "reviews": [
@@ -68,7 +68,7 @@
   },
   "common": { "loading": "ይጽዓን…", "error": "ጌጋ ኣጋጢሙ", "retry": "ደጊም ፈትን", "close": "ዕጸው", "save": "ቐምጥ", "cancel": "ሰርዝ" },
   "landing": {
-    "hero_tagline": "ኦታዋ · Bank St",
+    "hero_tagline": "ኦታዋ",
     "hero_desc": "ናብ ናይ ቀደም ዓለም ሃዋ ኣቱ፡ ጣዕሚ ምረጽ፡ ምሸት ኣስምር።",
     "browse_menu": "ሜኑ ርኤ", "order_table": "ኣብ ጣውላኻ ኣዝዝ",
     "hours_inline": "ዕለት ዕለት 12 ቀን – 2 ለይቲ",
@@ -90,7 +90,7 @@
     "am4_title": "DJ", "am4_desc": "ዓርቢ ምስ ቀዳምቲ ምሸት DJ ኣሎ።",
     "am5_title": "ጸጥ ቦታ ምጽናዕ", "am5_desc": "ቀን ጸጥ — ላፕቶፕ ኣምጽእ።",
     "am6_title": "ናይ ወጻኢ ሓዊ", "am6_desc": "ኮከቦች ትሕቲ ብሓዊ ዙሪያ ኮፍ ኢሉ።",
-    "am7_title": "ቀዳማይ ቦታ", "am7_desc": "Bank Street ኣብ — ካብ ከተማ ቀሪቡ።",
+    "am7_title": "ቀዳማይ ቦታ", "am7_desc": "ካብ ከተማ ቀሪቡ።",
     "am8_title": "ቤተ-መጻሕፍቲ ጸወታ", "am8_desc": "ቼዝ፡ ሉዶ፡ ካርታ — ናጻ።",
     "reviews_label": "ካብ ጋሻታትና", "reviews_rating": "Google ኣብ · 600+ ምግምጋም",
     "review1_text": "ኣዝዩ ምቁር ሰራሕ። ናይ ኦታዋ ዝበለጸ ሳሎን።", "review1_author": "Hans G.",

@@ -304,7 +304,7 @@ export default function Landing() {
           <StatItem value="4.1★"     label="Google Rating"   delay={0} />
           <StatItem value="100+"     label="Flavours"         delay={100} />
           <StatItem value="2 AM"     label="Close Time"       delay={200} />
-          <StatItem value="Ottawa"   label="Bank Street"      delay={300} />
+          <StatItem value="Ottawa"   label="Ontario"          delay={300} />
         </div>
       </section>
 

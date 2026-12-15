@@ -372,7 +372,7 @@ export default function Welcome() {
             </div>
           </div>
           <div className="fade-up text-amber-400/70 text-xs uppercase tracking-[0.45em] mb-5">
-            Ottawa · Bank Street · Alcohol-Free
+            Ottawa · Alcohol-Free
           </div>
           <h1 className="fade-up-1 font-playfair text-5xl sm:text-7xl font-black leading-tight mb-5">
             <span className="gold-text">{info.lounge_name}</span>

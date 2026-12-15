@@ -567,8 +567,8 @@ WHERE NOT EXISTS (SELECT 1 FROM customers WHERE phone = '+1-613-555-0302');
 
 -- A sample expense for "today" so the dashboard shows non-zero on first launch
 INSERT INTO expenses (description, amount_cents, category, expense_date)
-SELECT 'Bank St rent — partial', 250000, 'rent', CURRENT_DATE
-WHERE NOT EXISTS (SELECT 1 FROM expenses WHERE description = 'Bank St rent — partial' AND expense_date = CURRENT_DATE);
+SELECT 'Lounge rent — partial', 250000, 'rent', CURRENT_DATE
+WHERE NOT EXISTS (SELECT 1 FROM expenses WHERE description = 'Lounge rent — partial' AND expense_date = CURRENT_DATE);
 
 COMMIT;
 -- Bab el Hara — v2 advanced features migration. Idempotent.
