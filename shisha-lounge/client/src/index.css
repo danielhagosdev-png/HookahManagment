@@ -128,6 +128,55 @@ html, body, #root {
 [data-reveal='scale'].revealed {
   transform: scale(1);
 }
+[data-reveal='flip'] {
+  transform: perspective(1000px) translateY(60px) rotateX(-32deg);
+  transform-origin: center bottom;
+  transition-duration: 0.9s;
+}
+[data-reveal='flip'].revealed {
+  transform: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TILT CARDS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes cardSway {
+  0%, 100% { transform: perspective(900px) rotateX(1.5deg) rotateY(-2.5deg) translateY(0); }
+  50%      { transform: perspective(900px) rotateX(-1.5deg) rotateY(2.5deg) translateY(-5px); }
+}
+.tilt-sway {
+  animation: cardSway 8s ease-in-out infinite;
+}
+.tilt-sway:hover {
+  animation-play-state: paused;
+}
+.tilt-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 0.2s ease-out, border-color 0.3s, box-shadow 0.3s;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(255, 214, 130, 0.16), transparent 55%);
+}
+.tilt-card:hover .tilt-glare {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-sway { animation: none; }
+  .tilt-card { transition: none; }
+  [data-reveal='flip'] { transform: none; }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    UTILITY CLASSES

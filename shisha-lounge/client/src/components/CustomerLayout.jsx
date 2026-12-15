@@ -50,14 +50,14 @@ export default function CustomerLayout() {
 
   return (
     <div className="min-h-full bg-stone-950 text-stone-100 flex flex-col">
-      <header className="bg-stone-950/90 backdrop-blur border-b border-stone-800 sticky top-0 z-10">
+      <header className="bg-stone-950 border-b border-stone-800 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 shrink-0">
             <img src="/hookah.jpg" alt="hookah" width={40} height={40}
               style={{ objectFit: 'cover', borderRadius: '50%', border: '1px solid rgba(201,162,39,0.5)' }} />
             <div>
               <div className="font-serif text-xl leading-tight tracking-wide text-amber-400">Bab el Hara</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-stone-400 leading-none">Hookah Lounge · Ottawa</div>
+              <div className="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-stone-400 leading-none">Hookah Lounge · Ottawa</div>
             </div>
           </Link>
 

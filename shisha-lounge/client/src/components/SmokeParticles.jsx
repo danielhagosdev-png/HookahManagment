@@ -46,23 +46,22 @@ const CSS = `
 function gen() {
   const r = (a, b) => Math.random() * (b - a) + a;
 
-  const smoke = Array.from({ length: 30 }, (_, i) => ({
+  const smoke = Array.from({ length: 14 }, (_, i) => ({
     id:    i,
     left:  `${r(0, 100)}%`,
-    size:  r(60, 140),
+    size:  r(120, 240),
     dur:   `${r(14, 28)}s`,
     delay: `-${r(0, 26)}s`,
-    peak:  r(0.28, 0.58),
+    peak:  r(0.18, 0.36),
     dx:    `${r(-80, 80)}px`,
     dx2:   `${r(-120, 120)}px`,
     rot:   `${r(-25, 25)}deg`,
     rot2:  `${r(-45, 45)}deg`,
-    blur:  r(14, 30),
     z:     Math.floor(r(4, 10)),
     grey:  Math.floor(r(195, 235)),
   }));
 
-  const embers = Array.from({ length: 22 }, (_, i) => ({
+  const embers = Array.from({ length: 16 }, (_, i) => ({
     id:    i,
     left:  `${r(10, 90)}%`,
     bottom: `${r(-20, 30)}px`,
@@ -80,7 +79,6 @@ function gen() {
     hue:   Math.floor(r(25, 45)),
     sat:   Math.floor(r(85, 100)),
     light: Math.floor(r(55, 70)),
-    blur:  r(0.5, 2),
     z:     Math.floor(r(8, 16)),
   }));
 
@@ -111,12 +109,13 @@ export default function SmokeParticles() {
             '--dx2':  p.dx2,
             '--rot':  p.rot,
             '--rot2': p.rot2,
-            background: `radial-gradient(circle at 40% 40%,
-              rgba(${p.grey},${p.grey},${p.grey},0.9) 0%,
-              rgba(${p.grey - 15},${p.grey - 15},${p.grey - 15},0.5) 40%,
-              rgba(180,180,180,0.12) 65%,
-              transparent 80%)`,
-            filter: `blur(${p.blur}px)`,
+            // A soft gradient instead of a blur filter, which is costly to animate.
+            background: `radial-gradient(closest-side,
+              rgba(${p.grey},${p.grey},${p.grey},0.55) 0%,
+              rgba(${p.grey},${p.grey},${p.grey},0.38) 25%,
+              rgba(${p.grey - 15},${p.grey - 15},${p.grey - 15},0.16) 55%,
+              rgba(180,180,180,0.04) 80%,
+              transparent 100%)`,
           }}
         />
       ))}
@@ -146,7 +145,6 @@ export default function SmokeParticles() {
               hsla(${e.hue},${e.sat}%,${e.light - 15}%,0.6) 50%,
               transparent 80%)`,
             boxShadow: `0 0 ${e.size * 2}px hsla(${e.hue},${e.sat}%,${e.light}%,0.8)`,
-            filter:    `blur(${e.blur}px)`,
           }}
         />
       ))}
